@@ -1,6 +1,6 @@
 "use client"
 
-import { House, Menu, Repeat2, X } from "lucide-react"
+import { House, LogIn, Menu, Repeat2, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useRef, useState } from "react"
@@ -12,6 +12,7 @@ import { exploreLinks } from "./site-navigation"
 const links = [
   { href: "/", label: "Home", icon: House },
   ...exploreLinks,
+  { href: "/login", label: "Log in", icon: LogIn },
 ]
 
 export function SiteNavbar() {
