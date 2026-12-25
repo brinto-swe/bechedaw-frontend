@@ -1,12 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
+import { getDashboard } from "@/lib/dashboard"
 import { EmailForm } from "./email-form"
 import { GoogleLogin, signInWithGoogle } from "./google-login"
+import { SignOutButton } from "./sign-out-button"
 
 type AuthPanelProps = {
   mode: "login" | "register"
@@ -15,14 +17,31 @@ type AuthPanelProps = {
 
 export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession()
-  const [pending, setPending] = useState<"email" | "google" | "signOut" | null>(null)
+  const [pending, setPending] = useState<"email" | "google" | null>(null)
   const [emailError, setEmailError] = useState("")
   const [googleError, setGoogleError] = useState("")
-  const [signOutError, setSignOutError] = useState("")
+  const [accessError, setAccessError] = useState("")
   const registering = mode === "register"
   const callbackError = callbackFailed && !session && pending !== "google"
     ? "Google sign-in didn’t finish. Please try again."
     : ""
+
+  const userId = session?.user.id
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    getDashboard().then((dashboard) => {
+      if (!active) return
+      if (dashboard) {
+        window.location.replace(dashboard.path)
+      } else {
+        setAccessError("Your session has expired. Please log in again.")
+      }
+    }).catch(() => {
+      if (active) setAccessError("Couldn’t verify dashboard access. Please try again.")
+    })
+    return () => { active = false }
+  }, [userId])
 
   async function submitEmail(name: string, email: string, password: string, accountIntent?: "buy" | "sell") {
     setPending("email")
@@ -63,23 +82,6 @@ export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
     setPending(null)
   }
 
-  async function signOut() {
-    setPending("signOut")
-    setSignOutError("")
-    try {
-      const result = await authClient.signOut()
-      if (result.error) {
-        setSignOutError("Couldn’t sign out. Please try again.")
-        return
-      }
-      await refetch()
-    } catch {
-      setSignOutError("Couldn’t sign out. Please try again.")
-    } finally {
-      setPending(null)
-    }
-  }
-
   return (
     <main className="site-container py-10 md:py-16">
       <section className="mx-auto max-w-md space-y-5 rounded-[22px] bg-primary/10 p-6 sm:p-10">
@@ -98,10 +100,14 @@ export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
             <p className="wrap-anywhere text-muted-foreground">
               Signed in as <strong>{session.user.name}</strong>
             </p>
-            <Button className="h-11 w-full" disabled={!!pending} onClick={signOut}>
-              {pending === "signOut" ? "Signing out…" : "Sign out"}
-            </Button>
-            {signOutError && <p role="alert" className="text-sm text-red-800">{signOutError}</p>}
+            {accessError ? (
+              <>
+                <p role="alert" className="text-sm text-red-800">{accessError}</p>
+                <SignOutButton />
+              </>
+            ) : (
+              <p role="status">Checking dashboard access…</p>
+            )}
           </>
         ) : (
           <>
