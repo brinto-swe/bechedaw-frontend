@@ -1,17 +1,17 @@
 "use client"
 
-import { House, LayoutGrid, Menu, Repeat2, Shapes, X } from "lucide-react"
+import { House, Menu, Repeat2, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { exploreLinks } from "./site-navigation"
 
 const links = [
   { href: "/", label: "Home", icon: House },
-  { href: "/#sample-listings", label: "Browse listings", icon: LayoutGrid },
-  { href: "/#categories", label: "Categories", icon: Shapes },
+  ...exploreLinks,
 ]
 
 export function SiteNavbar() {
