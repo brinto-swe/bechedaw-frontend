@@ -15,7 +15,7 @@ function ThemeProvider({
       disableTransitionOnChange
       {...props}
     >
-      <ThemeHotkey />
+      {!props.forcedTheme && <ThemeHotkey />}
       {children}
     </NextThemesProvider>
   )

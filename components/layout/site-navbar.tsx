@@ -1,6 +1,6 @@
 "use client"
 
-import { House, Menu, Repeat2, X } from "lucide-react"
+import { House, LayoutGrid, Menu, Repeat2, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useRef, useState } from "react"
@@ -8,7 +8,10 @@ import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-const links = [{ href: "/", label: "Home", icon: House }]
+const links = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/#sample-listings", label: "Browse listings", icon: LayoutGrid },
+]
 
 export function SiteNavbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -19,7 +22,7 @@ export function SiteNavbar() {
     <header className="border-b border-border bg-background">
       <nav
         aria-label="Main"
-        className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-10 px-5 sm:px-8 md:min-h-20 md:justify-start"
+        className="site-container flex min-h-16 flex-wrap items-center justify-between gap-x-10 md:min-h-[76px]"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setIsOpen(false)
@@ -58,7 +61,7 @@ export function SiteNavbar() {
         <ul
           id="site-navigation-links"
           className={cn(
-            "w-full border-t border-border py-3 md:flex md:w-auto md:gap-2 md:border-0 md:py-0",
+            "w-full border-t border-border py-3 md:flex md:w-auto md:gap-3 md:border-0 md:py-0",
             !isOpen && "hidden"
           )}
         >

@@ -49,17 +49,17 @@
 
 :root {
     --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --foreground: #1d3330;
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: var(--color-emerald-800);
+    --primary: var(--color-teal-700);
     --primary-foreground: oklch(1 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.52 0 0);
+    --muted-foreground: #4b625d;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -114,6 +114,15 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: var(--ring);
+}
+
+@utility site-container {
+  width: min(100% - 2.5rem, 77.5rem);
+  margin-inline: auto;
+
+  @media (width >= 40rem) {
+    width: min(100% - 4rem, 77.5rem);
+  }
 }
 
 @layer base {

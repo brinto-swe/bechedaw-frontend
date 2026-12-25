@@ -24,7 +24,7 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
       <body>
-        <ThemeProvider>
+        <ThemeProvider forcedTheme="light" defaultTheme="light" enableSystem={false}>
           <SiteNavbar />
           {children}
         </ThemeProvider>
