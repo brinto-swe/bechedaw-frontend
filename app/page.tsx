@@ -1,4 +1,5 @@
 import { FeaturedListings } from "@/components/home/featured-listings"
+import { HomeCategories } from "@/components/home/home-categories"
 import { HomeHero } from "@/components/home/home-hero"
 
 export default function Page() {
@@ -6,6 +7,7 @@ export default function Page() {
     <main>
       <HomeHero />
       <FeaturedListings />
+      <HomeCategories />
     </main>
   )
 }
