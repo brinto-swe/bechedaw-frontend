@@ -1,0 +1,142 @@
+"use client"
+
+import Link from "next/link"
+import { useState } from "react"
+
+import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth-client"
+import { EmailForm } from "./email-form"
+import { GoogleLogin, signInWithGoogle } from "./google-login"
+
+type AuthPanelProps = {
+  mode: "login" | "register"
+  callbackFailed?: boolean
+}
+
+export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
+  const { data: session, isPending, error, refetch } = authClient.useSession()
+  const [pending, setPending] = useState<"email" | "google" | "signOut" | null>(null)
+  const [emailError, setEmailError] = useState("")
+  const [googleError, setGoogleError] = useState("")
+  const [signOutError, setSignOutError] = useState("")
+  const registering = mode === "register"
+  const callbackError = callbackFailed && !session && pending !== "google"
+    ? "Google sign-in didn’t finish. Please try again."
+    : ""
+
+  async function submitEmail(name: string, email: string, password: string, accountIntent?: "buy" | "sell") {
+    setPending("email")
+    setEmailError("")
+    try {
+      const result = registering
+        ? await authClient.signUp.email({ name, email, password, accountIntent })
+        : await authClient.signIn.email({ email, password })
+
+      if (result.error) {
+        setEmailError(registering
+          ? "Couldn’t create your account. Check your details or try logging in."
+          : "Couldn’t log in. Check your email and password and try again.")
+        return
+      }
+      if (registering) {
+        window.location.replace("/login")
+        return
+      }
+      await refetch()
+    } catch {
+      setEmailError("Couldn’t reach Bechedaw. Check your connection and try again.")
+    } finally {
+      setPending(null)
+    }
+  }
+
+  async function startGoogleLogin() {
+    setPending("google")
+    setGoogleError("")
+    try {
+      const result = await signInWithGoogle()
+      if (result.data?.redirect && result.data.url) return
+    } catch {
+      // Handle failed requests and rejected sign-in attempts alike.
+    }
+    setGoogleError("Couldn’t connect to Google. Please try again.")
+    setPending(null)
+  }
+
+  async function signOut() {
+    setPending("signOut")
+    setSignOutError("")
+    try {
+      const result = await authClient.signOut()
+      if (result.error) {
+        setSignOutError("Couldn’t sign out. Please try again.")
+        return
+      }
+      await refetch()
+    } catch {
+      setSignOutError("Couldn’t sign out. Please try again.")
+    } finally {
+      setPending(null)
+    }
+  }
+
+  return (
+    <main className="site-container py-10 md:py-16">
+      <section className="mx-auto max-w-md space-y-5 rounded-[22px] bg-primary/10 p-6 sm:p-10">
+        <h1 className="text-3xl font-semibold tracking-tight">
+          {session ? "Your account" : registering ? "Create an account" : "Log in to Bechedaw"}
+        </h1>
+        {isPending ? (
+          <p role="status">Checking your session…</p>
+        ) : error ? (
+          <>
+            <p role="alert">Couldn’t check your session. Please try again.</p>
+            <Button onClick={() => refetch()}>Try again</Button>
+          </>
+        ) : session ? (
+          <>
+            <p className="wrap-anywhere text-muted-foreground">
+              Signed in as <strong>{session.user.name}</strong>
+            </p>
+            <Button className="h-11 w-full" disabled={!!pending} onClick={signOut}>
+              {pending === "signOut" ? "Signing out…" : "Sign out"}
+            </Button>
+            {signOutError && <p role="alert" className="text-sm text-red-800">{signOutError}</p>}
+          </>
+        ) : (
+          <>
+            <EmailForm
+              registering={registering}
+              pending={pending === "email"}
+              disabled={!!pending}
+              error={emailError}
+              onSubmit={submitEmail}
+            />
+            <div className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-primary/20 after:h-px after:flex-1 after:bg-primary/20">
+              or
+            </div>
+            <GoogleLogin
+              pending={pending === "google"}
+              disabled={!!pending}
+              onClick={startGoogleLogin}
+            />
+            {(googleError || callbackError) && (
+              <p role="alert" className="text-sm text-red-800">
+                {googleError || callbackError}
+              </p>
+            )}
+            <p className="text-center text-sm text-muted-foreground">
+              {registering ? "Already have an account?" : "New to Bechedaw?"}{" "}
+              <Link
+                href={registering ? "/login" : "/register"}
+                className="font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                {registering ? "Log in" : "Sign up"}
+              </Link>
+            </p>
+          </>
+        )}
+      </section>
+    </main>
+  )
+}
