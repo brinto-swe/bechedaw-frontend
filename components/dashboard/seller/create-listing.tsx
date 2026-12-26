@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
 import { createListing } from "@/lib/seller-listings"
-import { ListingImagePicker } from "./listing-image-picker"
+import { imageSizeError, ListingImagePicker, maxImageBytes } from "./listing-image-picker"
 
 const field = "w-full min-w-0 rounded-xl border bg-white px-3 py-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60 sm:text-sm"
 const label = "grid min-w-0 gap-2 text-sm font-medium"
@@ -43,6 +43,10 @@ export function CreateListing() {
     event.preventDefault()
     if (submitting.current || !categories?.length) return
     const form = event.currentTarget
+    if (image && image.size > maxImageBytes) {
+      setError(imageSizeError)
+      return
+    }
     const data = new FormData(form)
     const input = {
       title: String(data.get("title")).trim(),
@@ -69,7 +73,7 @@ export function CreateListing() {
       if (cause instanceof ApiError && cause.status === 403) {
         setError("Your account doesn’t have permission to create listings.")
       } else if (cause instanceof ApiError && cause.status === 413) {
-        setError("The image must be 5 MB or smaller.")
+        setError(imageSizeError)
       } else if (cause instanceof ApiError && cause.status === 502) {
         setError("Couldn’t upload the image. Please try again.")
       } else if (cause instanceof ApiError && cause.status === 400) {

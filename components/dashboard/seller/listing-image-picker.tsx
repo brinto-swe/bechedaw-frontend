@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 
 const formats = ["image/jpeg", "image/png", "image/webp"]
-const maxSize = 5 * 1024 * 1024
+export const maxImageBytes = 4 * 1024 * 1024
+export const imageSizeError = "The image must be 4 MiB or smaller."
 
 export function ListingImagePicker({ image, onChange }: {
   image?: File
@@ -28,7 +29,7 @@ export function ListingImagePicker({ image, onChange }: {
     const input = picker.current!
     let message = ""
     if (file && (!formats.includes(file.type) || !file.size)) message = "Choose a JPEG, PNG, or WebP image."
-    if (file && file.size > maxSize) message = "The image must be 5 MB or smaller."
+    if (file && file.size > maxImageBytes) message = imageSizeError
     input.setCustomValidity(message)
     setError(message)
     onChange(message ? undefined : file)
@@ -43,7 +44,7 @@ export function ListingImagePicker({ image, onChange }: {
           className="w-full min-w-0 rounded-xl border p-2 text-sm file:mr-3 file:rounded-lg file:bg-primary/10 file:px-3 file:py-2 file:text-primary"
           onChange={(event) => select(event.target.files?.[0])} />
       </label>
-      <p id="image-help" className="text-xs text-muted-foreground">JPEG, PNG, or WebP · Up to 5 MB</p>
+      <p id="image-help" className="text-xs text-muted-foreground">JPEG, PNG, or WebP · Up to 4 MiB</p>
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
       {image && preview && (
         // eslint-disable-next-line @next/next/no-img-element
