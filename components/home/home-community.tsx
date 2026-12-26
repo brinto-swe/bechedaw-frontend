@@ -26,6 +26,7 @@ const goals = [
 export function HomeCommunity() {
   return (
     <section
+      id="about"
       aria-labelledby="community-heading"
       className="site-container grid gap-6 pb-10 md:grid-cols-2 md:gap-10 md:pb-16 lg:gap-16 lg:pb-20"
     >

@@ -8,7 +8,6 @@ import { authClient } from "@/lib/auth-client"
 import { getDashboard } from "@/lib/dashboard"
 import { EmailForm } from "./email-form"
 import { GoogleLogin, signInWithGoogle } from "./google-login"
-import { SignOutButton } from "./sign-out-button"
 
 type AuthPanelProps = {
   mode: "login" | "register"
@@ -102,10 +101,7 @@ export function AuthPanel({ mode, callbackFailed, listingPath }: AuthPanelProps)
               Signed in as <strong>{session.user.name}</strong>
             </p>
             {accessError ? (
-              <>
-                <p role="alert" className="text-sm text-red-800">{accessError}</p>
-                <SignOutButton />
-              </>
+              <p role="alert" className="text-sm text-red-800">{accessError}</p>
             ) : (
               <p role="status">Checking dashboard access…</p>
             )}
