@@ -33,9 +33,7 @@ export function AuthPanel({ mode, callbackFailed, returnPath }: AuthPanelProps) 
     getDashboard().then((dashboard) => {
       if (!active) return
       if (dashboard) {
-        const destination = returnPath === "/browse" || dashboard.path === "/dashboard/buyer"
-          ? returnPath : undefined
-        window.location.replace(destination ?? dashboard.path)
+        window.location.replace(returnPath ?? dashboard.path)
       } else {
         setAccessError("Your session has expired. Please log in again.")
       }
