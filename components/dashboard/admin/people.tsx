@@ -1,12 +1,12 @@
 "use client"
 
 import { Search } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   userListPath, usersPath, type AdminUserDetail, type AdminUsersPage,
 } from "@/lib/admin-users"
-import { ApiError, request } from "@/lib/api-request"
+import { LoadState, useResource } from "./resource"
 import { Details, Dialog, fieldClass, Filter, panelClass, RecordTable, Status } from "../records"
 
 const pageSize = 20
@@ -14,48 +14,6 @@ const dateFormat = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZ
 
 function display(value: string | null) {
   return value ? value[0].toUpperCase() + value.slice(1) : "—"
-}
-
-function useResource<T>(path: string, delay = 0) {
-  const [data, setData] = useState<T>()
-  const [error, setError] = useState("")
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setData(undefined)
-    setError("")
-    const timer = window.setTimeout(() => {
-      request<T>(path, "GET", controller.signal)
-        .then((result) => {
-          if (!controller.signal.aborted) setData(result)
-        })
-        .catch((cause) => {
-          if (controller.signal.aborted) return
-          if (cause instanceof ApiError && cause.status === 403) {
-            setError("You don’t have permission to view these accounts.")
-          } else {
-            setError("Couldn’t load account data.")
-          }
-        })
-    }, delay)
-    return () => {
-      window.clearTimeout(timer)
-      controller.abort()
-    }
-  }, [path, delay, attempt])
-
-  return { data, error, retry: () => setAttempt((value) => value + 1) }
-}
-
-function LoadState({ error, retry }: { error: string; retry: () => void }) {
-  if (!error) return <p role="status" className="text-sm text-muted-foreground">Loading…</p>
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <p role="alert" className="text-sm text-red-800">{error}</p>
-      <Button variant="outline" className="h-10" onClick={retry}>Retry</Button>
-    </div>
-  )
 }
 
 function UserDetails({ id, close }: { id: string; close: () => void }) {

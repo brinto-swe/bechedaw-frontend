@@ -1,0 +1,34 @@
+import { request } from "./api-request"
+
+export const statuses = ["pending", "approved", "rejected"] as const
+export type ListingStatus = typeof statuses[number]
+export type Decision = { decision: "approve" } | { decision: "reject"; reason: string }
+
+export type AdminListing = {
+  id: string
+  title: string
+  sellerId: string
+  categoryId: string
+  sellerName: string | null
+  categoryName: string | null
+  price: number
+  condition: string
+  location: string
+  description: string
+  createdAt: string
+  status: ListingStatus
+  moderation: (Decision & { reviewerId: string; reviewedAt: string }) | null
+}
+
+export type ListingsPage = {
+  items: AdminListing[]
+  total: number
+  page: number
+  limit: number
+}
+
+export const listingsPath = "/api/admin/listings"
+
+export function moderateListing(id: string, input: Decision) {
+  return request<AdminListing>(`${listingsPath}/${encodeURIComponent(id)}/moderation`, "PATCH", undefined, input)
+}

@@ -30,7 +30,7 @@ export function Overview() {
   const { items, flags } = useDemo()
   const pending = [
     { label: "Seller applications", path: "/seller-applications", count: "Live" },
-    { label: "Listings to review", path: "/listings?status=Pending", count: items.filter((item) => item.status === "Pending").length },
+    { label: "Listings to review", path: "/listings?status=pending", count: "Live" },
     { label: "Open reports", path: "/reports?status=Pending", count: flags.filter((flag) => flag.status === "Pending").length },
     { label: "Pending orders", path: "/orders?status=Pending", count: orders.filter((order) => order.status === "Pending").length },
   ]

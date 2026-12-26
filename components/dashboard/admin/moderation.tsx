@@ -18,42 +18,6 @@ function Decision({ choices, decide }: { choices: string[]; decide: (choice: str
   )
 }
 
-export function ListingModeration() {
-  const { items, setItems, groups } = useDemo()
-  const [notice, setNotice] = useState("")
-  const category = (id: string) => groups.find((group) => group.id === id)?.name
-
-  return (
-    <Records
-      rows={items}
-      title={(row) => row.title}
-      notice={notice}
-      columns={[
-        { label: "Listing", value: (row) => row.title },
-        { label: "Seller", value: (row) => accountName(row.seller) },
-        { label: "Category", value: (row) => category(row.category) },
-        { label: "Price", value: (row) => bdt(row.price) },
-      ]}
-      details={(row) => ({
-        "Listing ID": row.id,
-        Seller: accountName(row.seller),
-        Category: category(row.category),
-        Price: bdt(row.price),
-        Condition: row.condition,
-        Description: row.description,
-      })}
-      actions={(row, close) => row.status === "Pending" && (
-        <Decision choices={["Approve", "Reject"]} decide={(choice) => {
-          const status = choice === "Approve" ? "Approved" : "Rejected"
-          setItems((current) => current.map((item) => item.id === row.id ? { ...item, status } : item))
-          setNotice(`${row.title} · ${status} in demo`)
-          close()
-        }} />
-      )}
-    />
-  )
-}
-
 export function Reviews() {
   const { feedback, setFeedback } = useDemo()
   const [notice, setNotice] = useState("")
