@@ -45,7 +45,6 @@ export function BuyerShell({ children }: { children: ReactNode }) {
                 onClick={() => { if (open) close() }}
                 className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium hover:bg-primary/5 focus-visible:outline-2 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary">
                 <Icon className="size-[18px]" aria-hidden="true" /> {title}
-                {title === "Wishlist" && <span className="ml-auto text-xs text-muted-foreground">Preview</span>}
               </Link>
             ))}
             <div className="mt-3 border-t pt-2">

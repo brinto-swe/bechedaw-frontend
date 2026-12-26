@@ -93,7 +93,7 @@ function Filters({ query }: { query: URLSearchParams }) {
   )
 }
 
-function Results({ query }: { query: URLSearchParams }) {
+function Results({ query, buyer }: { query: URLSearchParams; buyer: boolean }) {
   const params = new URLSearchParams(query)
   params.set("page", query.get("page") ?? "1")
   params.set("limit", "12")
@@ -104,10 +104,10 @@ function Results({ query }: { query: URLSearchParams }) {
     return `/browse?${next}`
   }
 
-  return <ListingResults path={`?${params}`} pageHref={pageHref} />
+  return <ListingResults path={`?${params}`} pageHref={pageHref} buyer={buyer} />
 }
 
-export function Browse() {
+export function Browse({ buyer }: { buyer: boolean }) {
   const params = useSearchParams()
   const query = new URLSearchParams()
   for (const key of [...filters, "page"]) {
@@ -119,7 +119,7 @@ export function Browse() {
   return (
     <>
       <Filters key={`filters:${filterKey}`} query={query} />
-      <Results key={`results:${query}`} query={query} />
+      <Results key={`results:${query}`} query={query} buyer={buyer} />
     </>
   )
 }

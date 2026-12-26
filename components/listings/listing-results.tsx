@@ -5,9 +5,11 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { fetchListings, type ListingsPage } from "@/lib/public-listings"
 import { ListingCard } from "./listing-card"
+import { WishlistButton } from "./wishlist-button"
 
-export function ListingResults({ path, pageHref, maxItems }: {
+export function ListingResults({ path, pageHref, maxItems, buyer }: {
   path: string
+  buyer?: boolean
   pageHref?: (page: number) => string
   maxItems?: number
 }) {
@@ -55,10 +57,9 @@ export function ListingResults({ path, pageHref, maxItems }: {
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {data.items.slice(0, maxItems).map((item) => (
             <li key={item.id} className="min-w-0">
-              <Link href={`/listings/${encodeURIComponent(item.id)}`} aria-label={`View ${item.title}`}
-                className="block h-full rounded-xl hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring">
-                <ListingCard listing={item} />
-              </Link>
+              <ListingCard listing={item}>
+                {buyer && <WishlistButton listingId={item.id} title={item.title} mode="browse" />}
+              </ListingCard>
             </li>
           ))}
         </ul>

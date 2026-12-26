@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ListingImage } from "@/components/listings/listing-image"
 import { PlaceOrder } from "@/components/listings/place-order"
+import { WishlistButton } from "@/components/listings/wishlist-button"
 import { verifiedDashboard } from "@/lib/require-dashboard"
 import { fetchListings, formatPrice, type PublicListing } from "@/lib/public-listings"
 
@@ -50,7 +51,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             {dashboard === undefined ? (
               <p role="alert" className="text-sm">Couldn’t verify your account. Reload to try again.</p>
             ) : !dashboard || dashboard.path === "/dashboard/buyer" ? (
-              <PlaceOrder listingId={listing.id} signedIn={!!dashboard} />
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:flex-wrap">
+                <PlaceOrder listingId={listing.id} signedIn={!!dashboard} />
+                {dashboard && <WishlistButton key={listing.id} listingId={listing.id} title={listing.title} mode="detail" />}
+              </div>
             ) : null}
             <section className="space-y-2 border-t pt-5">
               <h2 className="font-semibold">Description</h2>

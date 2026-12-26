@@ -6,7 +6,7 @@ export class ApiError extends Error {
 
 export async function request<T>(
   path: string,
-  method: "GET" | "POST" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
   signal?: AbortSignal,
   body?: object,
   loginPath = "/login",
