@@ -23,12 +23,12 @@ export function HomeHero() {
             you’ve outgrown.
           </p>
           <Button
-            render={<a href="#sample-listings" />}
+            render={<a href="#latest-listings" />}
             nativeButton={false}
             size="lg"
             className="mt-7 h-12 gap-3 rounded-full px-6 font-semibold"
           >
-            View sample listings
+            View latest listings
             <ArrowDown aria-hidden="true" />
           </Button>
         </div>
