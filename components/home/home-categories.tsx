@@ -12,12 +12,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-
-type Category = {
-  id: string
-  name: string
-  slug: string
-}
+import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
 
 const icons = new Map<string, LucideIcon>([
   ["electronics", Laptop],
@@ -29,7 +24,7 @@ const icons = new Map<string, LucideIcon>([
 ])
 
 export function HomeCategories() {
-  const [categories, setCategories] = useState<Category[]>()
+  const [categories, setCategories] = useState<PublicCategory[]>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -38,14 +33,7 @@ export function HomeCategories() {
 
     async function load() {
       try {
-        const url = new URL("/api/categories", process.env.NEXT_PUBLIC_AUTH_BASE_URL)
-        const response = await fetch(url, {
-          credentials: "omit",
-          cache: "no-store",
-          signal: controller.signal,
-        })
-        if (!response.ok) throw new Error("Category request failed.")
-        const items: Category[] = await response.json()
+        const items = await listPublicCategories(controller.signal)
         if (!controller.signal.aborted) setCategories(items)
       } catch {
         if (!controller.signal.aborted) setFailed(true)

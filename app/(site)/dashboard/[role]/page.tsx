@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { SellerApplication } from "@/components/dashboard/seller-application"
+import { SellerListings } from "@/components/dashboard/seller/seller-listings"
 import { isRole } from "@/lib/dashboard"
 import { requireDashboard } from "@/lib/require-dashboard"
 
@@ -22,6 +23,7 @@ export default async function DashboardPage({
           <SignOutButton />
         </div>
         <SellerApplication />
+        {role === "seller" && <SellerListings />}
       </section>
     </main>
   )
