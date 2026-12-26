@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
 
@@ -75,14 +76,14 @@ export function HomeCategories() {
           {categories.map(({ id, name, slug }) => {
             const Icon = icons.get(slug) ?? Shapes
             return (
-              <li
-                key={id}
-                className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-xl border border-primary/15 bg-primary/5 p-3 text-center text-sm font-semibold wrap-anywhere"
-              >
-                <span className="grid size-12 place-items-center rounded-2xl bg-white text-primary">
-                  <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
-                </span>
-                {name}
+              <li key={id}>
+                <Link href={`/browse?category=${encodeURIComponent(slug)}`}
+                  className="flex h-full min-h-36 flex-col items-center justify-center gap-3 rounded-xl border border-primary/15 bg-primary/5 p-3 text-center text-sm font-semibold wrap-anywhere hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-ring">
+                  <span className="grid size-12 place-items-center rounded-2xl bg-white text-primary">
+                    <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+                  </span>
+                  {name}
+                </Link>
               </li>
             )
           })}
