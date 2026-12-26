@@ -7,6 +7,7 @@ export type BuyerOrder = {
   price: number
   status: string
   paymentStatus: string
+  checkoutState: "initializing" | "ready" | "reconciliation" | "released" | "rejected" | "paid" | null
   createdAt: string
 }
 
@@ -30,4 +31,15 @@ export function getOrders(page: number, signal: AbortSignal) {
 
 export function getOrder(id: string, signal: AbortSignal) {
   return request<BuyerOrder>(`${path}/${encodeURIComponent(id)}`, "GET", signal)
+}
+
+export function startCheckout(id: string, customer: Record<string, string>) {
+  return request<{ checkoutUrl: string }>(`${path}/${encodeURIComponent(id)}/checkout`, "POST", undefined, customer)
+}
+
+export function sandboxCheckoutUrl(value: string) {
+  if (typeof value !== "string" || !URL.canParse(value)) return null
+  const url = new URL(value)
+  if (url.origin !== "https://sandbox.sslcommerz.com" || url.username || url.password) return null
+  return url.href
 }

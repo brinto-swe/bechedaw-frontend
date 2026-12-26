@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api-request"
 import { getOrder, getOrders, ordersRoot, type BuyerOrder, type BuyerOrdersPage } from "@/lib/buyer-orders"
 import { formatPrice } from "@/lib/public-listings"
 import { Details, Status } from "../records"
+import { CheckoutForm } from "./checkout-form"
 
 const date = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
 const label = (value: string) => value[0].toUpperCase() + value.slice(1)
@@ -32,6 +33,15 @@ export function BuyerOrders({ id }: { id?: string }) {
   const [data, setData] = useState<BuyerOrder | BuyerOrdersPage>()
   const [error, setError] = useState<number>()
   const [attempt, setAttempt] = useState(0)
+  const reload = () => setAttempt((value) => value + 1)
+
+  useEffect(() => {
+    function onReturn(event: PageTransitionEvent) {
+      if (event.persisted) reload()
+    }
+    window.addEventListener("pageshow", onReturn)
+    return () => window.removeEventListener("pageshow", onReturn)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -64,7 +74,7 @@ export function BuyerOrders({ id }: { id?: string }) {
         ) : error !== undefined ? (
           <div className={card}>
             <p role="alert">{error === 403 ? "You don’t have access to these orders." : "Couldn’t load your orders."}</p>
-            <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>Retry</Button>
+            <Button variant="outline" onClick={reload}>Retry</Button>
           </div>
         ) : !data ? (
           <p role="status">Loading {id ? "order" : "orders"}…</p>
@@ -100,6 +110,14 @@ export function BuyerOrders({ id }: { id?: string }) {
             <OrderSummary order={data} />
             <p className="text-xs text-muted-foreground wrap-anywhere">Order ID {data.id}</p>
             <Link className="inline-block font-medium text-primary underline" href={`/listings/${data.listingId}`}>View listing</Link>
+            {data.status === "pending" && data.paymentStatus === "unpaid" && (
+              data.checkoutState === "reconciliation" || data.checkoutState === "initializing" ? (
+                <div className="space-y-3 border-t pt-4">
+                  <p role="status">Payment verification is pending. Please wait before paying again.</p>
+                  <Button variant="outline" onClick={reload}>Check payment status</Button>
+                </div>
+              ) : <CheckoutForm key={data.id} order={data} />
+            )}
           </article>
         )}
       </section>

@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(readonly status: number) {
+  constructor(readonly status: number, readonly details?: { code?: string; fieldErrors?: Record<string, string[]> }) {
     super("API request failed.")
   }
 }
@@ -24,6 +24,9 @@ export async function request<T>(
   if (response.status === 401) {
     window.location.replace(loginPath)
   }
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const details = await response.json().catch(() => undefined)
+    throw new ApiError(response.status, details)
+  }
   return response.json()
 }
