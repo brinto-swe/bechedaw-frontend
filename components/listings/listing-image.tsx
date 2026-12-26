@@ -8,6 +8,7 @@ type ListingImageProps = {
   alt: string
   children?: ReactNode
   thumbnail?: boolean
+  shape?: "square" | "card"
 }
 
 function deliveryUrl(src?: string) {
@@ -20,13 +21,13 @@ function deliveryUrl(src?: string) {
   return url.href
 }
 
-export function ListingImage({ src, alt, children, thumbnail = false }: ListingImageProps) {
+export function ListingImage({ src, alt, children, thumbnail = false, shape }: ListingImageProps) {
   const [failedSrc, setFailedSrc] = useState<string>()
   const url = deliveryUrl(src)
 
   return (
     <div className={`relative grid place-items-center overflow-hidden bg-primary/10 text-primary ${
-      thumbnail ? "size-16 shrink-0 rounded-lg" : "aspect-[4/3]"
+      thumbnail ? "size-16 shrink-0 rounded-lg" : shape === "square" ? "aspect-square" : shape === "card" ? "aspect-[6/5]" : "aspect-[4/3]"
     }`}>
       {url && url !== failedSrc ? (
         // Delivery URLs are validated above and loaded directly by the browser.

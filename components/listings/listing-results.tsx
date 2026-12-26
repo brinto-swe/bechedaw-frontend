@@ -1,17 +1,21 @@
 "use client"
 
 import Link from "next/link"
+import type { ReactNode } from "react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { fetchListings, type ListingsPage } from "@/lib/public-listings"
 import { ListingCard } from "./listing-card"
+import { ListingPagination } from "./listing-pagination"
 import { WishlistButton } from "./wishlist-button"
 
-export function ListingResults({ path, pageHref, maxItems, buyer }: {
+export function ListingResults({ path, pageHref, maxItems, buyer, sort, from }: {
   path: string
   buyer?: boolean
   pageHref?: (page: number) => string
   maxItems?: number
+  sort?: ReactNode
+  from?: string
 }) {
   const paginated = Boolean(pageHref)
   const [data, setData] = useState<ListingsPage>()
@@ -39,38 +43,41 @@ export function ListingResults({ path, pageHref, maxItems, buyer }: {
     return () => controller.abort()
   }, [path, attempt, paginated])
 
-  if (error) return (
-    <div className="flex flex-wrap items-center gap-3">
-      <p role="alert">{error}</p>
-      <Button variant="outline" onClick={() => { setError(""); setAttempt((n) => n + 1) }}>Retry</Button>
-    </div>
-  )
-  if (!data) return <p role="status">Loading listings…</p>
-  const pages = Math.ceil(data.total / data.limit)
+  const pages = data ? Math.ceil(data.total / data.limit) : 0
 
   return (
     <>
-      {pageHref && <p role="status" className="text-sm text-muted-foreground">{data.total} {data.total === 1 ? "listing" : "listings"}</p>}
-      {data.items.length === 0 ? (
-        <p className="rounded-xl border p-6 text-center">{data.total ? "No listings on this page." : "No listings found."}</p>
+      {pageHref && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p role="status" className="text-sm text-muted-foreground">
+            {data ? `${data.total} ${data.total === 1 ? "listing" : "listings"} found` : error ? "Listings unavailable" : "Loading listings…"}
+          </p>
+          {sort}
+        </div>
+      )}
+      {error ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="alert">{error}</p>
+          <Button variant="outline" onClick={() => { setError(""); setAttempt((n) => n + 1) }}>Retry</Button>
+        </div>
+      ) : !data ? (
+        !pageHref && <p role="status">Loading listings…</p>
+      ) : data.items.length === 0 ? (
+        <div className="rounded-xl border bg-white p-6 text-center">
+          <p>{data.total ? "No listings on this page." : "No listings found."}</p>
+          {pageHref && data.page > 1 && <Link href={pageHref(1)} className="text-primary underline">Return to page 1</Link>}
+        </div>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className={pageHref ? "grid gap-5 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-4"}>
           {data.items.slice(0, maxItems).map((item) => (
             <li key={item.id} className="min-w-0">
-              <ListingCard listing={item}>
-                {buyer && <WishlistButton listingId={item.id} title={item.title} mode="browse" />}
-              </ListingCard>
+              <ListingCard listing={item} from={from}
+                saveControl={buyer && <WishlistButton listingId={item.id} title={item.title} mode="browse" />} />
             </li>
           ))}
         </ul>
       )}
-      {pageHref && (pages > 1 || data.page > 1) ? (
-        <nav aria-label="Listing pages" className="flex flex-wrap items-center justify-center gap-4">
-          {data.page > 1 && <Link className="rounded-lg border px-3 py-2" href={pageHref(data.page - 1)}>Previous</Link>}
-          <span className="text-sm">Page {data.page} of {Math.max(1, pages)}</span>
-          {data.page < pages && <Link className="rounded-lg border px-3 py-2" href={pageHref(data.page + 1)}>Next</Link>}
-        </nav>
-      ) : null}
+      {pageHref && data && <ListingPagination page={data.page} pages={pages} href={pageHref} />}
     </>
   )
 }

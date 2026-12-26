@@ -59,7 +59,7 @@ export function WishlistButton({ listingId, title, mode, onRemoved }: Props) {
       : saved ? (mode === "wishlist" ? "Remove" : "Remove from wishlist") : "Save to wishlist"
 
   return (
-    <div className="space-y-2 text-sm">
+    <div className="text-sm">
       {saved === undefined ? (
         error ? (
           <Button variant="outline" onClick={() => { setError(""); setAttempt((n) => n + 1) }}>
@@ -67,14 +67,18 @@ export function WishlistButton({ listingId, title, mode, onRemoved }: Props) {
           </Button>
         ) : <p role="status">Checking wishlist…</p>
       ) : (
-        <Button variant="outline" className="h-11 w-full text-primary" disabled={pending || saveOnly}
+        <Button variant="outline" className={mode === "browse"
+          ? "size-10 rounded-full border-0 bg-white shadow-sm hover:text-primary disabled:opacity-100"
+          : "h-12 w-full gap-2 px-4"} disabled={pending || saveOnly}
           aria-label={`${label} for ${title}`} onClick={toggle}>
-          <Heart aria-hidden="true" fill={saved ? "currentColor" : "none"} />
-          {label}
+          <Heart aria-hidden="true" className={saved ? "size-5 text-primary" : "size-5"} fill={saved ? "currentColor" : "none"} />
+          {mode === "browse" ? null : mode === "detail" && !pending ? (saved ? "Saved" : "Wishlist") : label}
         </Button>
       )}
       <span className={mode === "detail" ? "block text-primary" : "sr-only"} role="status">{feedback}</span>
-      {error && <p role="alert" className="text-destructive">{error}</p>}
+      {error && <p role="alert" className={mode === "browse"
+        ? "absolute top-12 right-0 w-48 rounded-lg bg-white p-2 text-destructive shadow"
+        : "mt-2 text-destructive"}>{error}</p>}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -37,11 +38,11 @@ export function PlaceOrder({ listingId, signedIn }: { listingId: string; signedI
   return (
     <div className="space-y-3">
       {signedIn ? (
-        <Button className="h-11 w-full px-6 sm:w-auto" onClick={submit} disabled={pending}>
-          {pending ? "Placing order…" : "Place order"}
+        <Button className="h-12 w-full gap-2 px-6 font-semibold" onClick={submit} disabled={pending}>
+          {pending ? "Placing order…" : "Buy now"} <ArrowRight aria-hidden="true" />
         </Button>
       ) : (
-        <Link href={loginPath} className="inline-flex h-11 items-center rounded-xl bg-primary px-6 font-medium text-white">
+        <Link href={loginPath} className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary px-6 font-medium text-white">
           Log in to order
         </Link>
       )}
