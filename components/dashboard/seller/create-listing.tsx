@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
 import { createListing } from "@/lib/seller-listings"
+import { ListingImagePicker } from "./listing-image-picker"
 
 const field = "w-full min-w-0 rounded-xl border bg-white px-3 py-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60 sm:text-sm"
 const label = "grid min-w-0 gap-2 text-sm font-medium"
@@ -16,6 +17,7 @@ export function CreateListing() {
   const [categoryError, setCategoryError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [saving, setSaving] = useState(false)
+  const [image, setImage] = useState<File>()
   const [error, setError] = useState("")
   const submitting = useRef(false)
 
@@ -59,12 +61,17 @@ export function CreateListing() {
     setSaving(true)
     setError("")
     try {
-      await createListing(input)
+      await createListing(input, image)
       form.reset()
+      setImage(undefined)
       router.push("/dashboard/seller/listings")
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 403) {
         setError("Your account doesn’t have permission to create listings.")
+      } else if (cause instanceof ApiError && cause.status === 413) {
+        setError("The image must be 5 MB or smaller.")
+      } else if (cause instanceof ApiError && cause.status === 502) {
+        setError("Couldn’t upload the image. Please try again.")
       } else if (cause instanceof ApiError && cause.status === 400) {
         setError("Check your listing details and select an active category.")
       } else {
@@ -80,6 +87,7 @@ export function CreateListing() {
     <section className="min-w-0 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="seller-heading">
       <form onSubmit={submit} onChange={() => setError("")}>
         <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2" disabled={saving}>
+          <ListingImagePicker image={image} onChange={setImage} />
           <label className={`${label} sm:col-span-2`}>
             Title
             <input name="title" required maxLength={120} className={field} />

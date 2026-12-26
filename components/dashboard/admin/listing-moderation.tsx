@@ -9,6 +9,7 @@ import {
   listingsPath, moderateListing, statuses, type AdminListing, type Decision, type ListingsPage,
 } from "@/lib/admin-listings"
 import { Details, Dialog, fieldClass, panelClass, RecordTable, Status } from "../records"
+import { ListingImage } from "@/components/listings/listing-image"
 import { LoadState, useResource } from "./resource"
 
 const price = new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT" })
@@ -62,6 +63,9 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
       {message && <p role="status" className="mb-4 font-medium text-primary">{message}</p>}
       {!data ? <LoadState error={error} retry={retry} /> : (
         <>
+          <div className="mb-4 overflow-hidden rounded-xl">
+            <ListingImage src={data.imageUrl} alt={data.title} />
+          </div>
           <Details fields={{
             "Listing ID": data.id,
             Seller: data.sellerName ?? data.sellerId,

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { ListingImage } from "@/components/listings/listing-image"
 import { ApiError } from "@/lib/api-request"
 import { listSellerListings, type ListingsPage } from "@/lib/seller-listings"
 
@@ -53,16 +54,19 @@ export function MyListings() {
       ) : (
         <ul className="divide-y">
           {data.items.map((listing) => (
-            <li key={listing.id} className="space-y-2 py-4 first:pt-0 wrap-anywhere">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <h2 className="min-w-0 flex-1 font-semibold">{listing.title}</h2>
-                <span className="text-sm font-medium text-primary">{price.format(listing.price)}</span>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="text-muted-foreground">{listing.condition}</span>
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                  {listing.status === "pending" ? "Pending review" : listing.status}
-                </span>
+            <li key={listing.id} className="flex items-start gap-3 py-4 first:pt-0 wrap-anywhere">
+              <ListingImage src={listing.imageUrl} alt={listing.title} thumbnail />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h2 className="min-w-0 flex-1 font-semibold">{listing.title}</h2>
+                  <span className="text-sm font-medium text-primary">{price.format(listing.price)}</span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="text-muted-foreground">{listing.condition}</span>
+                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                    {listing.status === "pending" ? "Pending review" : listing.status}
+                  </span>
+                </div>
               </div>
             </li>
           ))}

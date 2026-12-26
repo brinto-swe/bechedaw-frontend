@@ -7,6 +7,7 @@ export type Decision = { decision: "approve" } | { decision: "reject"; reason: s
 export type AdminListing = {
   id: string
   title: string
+  imageUrl?: string
   sellerId: string
   categoryId: string
   sellerName: string | null

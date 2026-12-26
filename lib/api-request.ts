@@ -16,7 +16,9 @@ export async function request<T>(
     credentials: "include",
     cache: "no-store",
     signal,
-    ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    ...(body instanceof FormData
+      ? { body }
+      : body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   })
   if (response.status === 401) {
     window.location.replace("/login")

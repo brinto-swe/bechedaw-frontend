@@ -12,6 +12,7 @@ export type ListingInput = {
 type SellerListing = ListingInput & {
   id: string
   status: string
+  imageUrl?: string
 }
 
 export type ListingsPage = {
@@ -23,8 +24,13 @@ export type ListingsPage = {
 
 const path = "/api/seller/listings"
 
-export function createListing(input: ListingInput) {
-  return request<SellerListing>(path, "POST", undefined, input)
+export function createListing(input: ListingInput, image?: File) {
+  if (!image) return request<SellerListing>(path, "POST", undefined, input)
+
+  const form = new FormData()
+  for (const [name, value] of Object.entries(input)) form.set(name, String(value))
+  form.set("image", image)
+  return request<SellerListing>(path, "POST", undefined, form)
 }
 
 export function listSellerListings(page: number, signal: AbortSignal) {
