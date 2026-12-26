@@ -10,7 +10,7 @@ import { groups, sellerRoot, SellerNavigation } from "./seller-navigation"
 export function SellerShell({ children }: { children: ReactNode }) {
   const path = usePathname()
   const current = groups.flatMap(({ links }) => links).find((link) => sellerRoot + link.path === path)
-  const live = current?.path === "/listings" || current?.path === "/create-listing" || current?.path === "/orders"
+  const live = current && ["/listings", "/create-listing", "/orders", "/earnings"].includes(current.path)
   const mixed = current?.path === "" || current?.path === "/profile"
 
   return (

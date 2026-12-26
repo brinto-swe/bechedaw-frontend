@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ArrowRight, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { bdt, dateLabel, delivered, sales, totalEarnings } from "@/lib/seller-demo"
+import { bdt, dateLabel, delivered, demoDate, sales, totalEarnings } from "@/lib/seller-demo"
 import { listSellerListings } from "@/lib/seller-listings"
 import { panelClass, Status } from "../records"
 import { SalesChart } from "./sales-chart"
@@ -45,6 +45,12 @@ function ListingCount() {
 }
 
 export function Overview() {
+  const points = Array.from({ length: 6 }, (_, index) => {
+    const start = 29 - index * 5
+    const rows = delivered.filter(({ daysAgo }) => daysAgo <= start && daysAgo > start - 5)
+    return { date: demoDate(start).toISOString().slice(0, 10), amount: totalEarnings(rows) }
+  })
+
   return (
     <>
       <div className="flex flex-wrap gap-3">
@@ -70,7 +76,14 @@ export function Overview() {
             </section>
           ))}
       </div>
-      <SalesChart days={30} />
+      <section className={panelClass}>
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          <h2 className="font-semibold">Sales trend · Last 30 days</h2>
+          <span className="text-xs font-medium text-primary">Demo</span>
+        </div>
+        <SalesChart points={points} />
+        <p className="mt-2 text-xs text-muted-foreground">Delivered sales by 5-day period</p>
+      </section>
       <section className={panelClass}>
         <div className="mb-2 flex flex-wrap items-center gap-3">
           <h2 className="font-semibold">Recent orders</h2>
