@@ -74,19 +74,6 @@ export const orders: Order[] = [
   { id: "1031", buyer: "U07", seller: "U03", item: "Turntable", amount: 8400, daysAgo: 76, status: "Delivered", payment: "Paid", method: "bKash" },
 ]
 
-export type Review = {
-  id: string
-  order: string
-  rating: number
-  comment: string
-  status: "Published" | "Hidden"
-}
-export const reviews: Review[] = [
-  { id: "R1", order: "1041", rating: 5, comment: "The headphones arrived with the case and cable. Great condition.", status: "Published" },
-  { id: "R2", order: "1038", rating: 4, comment: "The bike rides well. The bell needs replacing.", status: "Published" },
-  { id: "R3", order: "1035", rating: 2, comment: "One string was missing when the guitar arrived.", status: "Hidden" },
-]
-
 export type Report = {
   id: string
   target: string

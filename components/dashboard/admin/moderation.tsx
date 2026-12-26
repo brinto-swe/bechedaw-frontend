@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { accountName, bdt, orders } from "@/lib/admin-demo"
+import { accountName } from "@/lib/admin-demo"
 import { Button } from "@/components/ui/button"
 import { useDemo } from "./demo-state"
 import { Records } from "../records"
@@ -15,43 +15,6 @@ function Decision({ choices, decide }: { choices: string[]; decide: (choice: str
         </Button>
       ))}
     </div>
-  )
-}
-
-export function Reviews() {
-  const { feedback, setFeedback } = useDemo()
-  const [notice, setNotice] = useState("")
-  const rows = feedback.map((review) => ({
-    ...review,
-    orderInfo: orders.find((order) => order.id === review.order)!,
-  }))
-
-  return (
-    <Records
-      rows={rows}
-      title={(row) => `Review for ${row.orderInfo.item}`}
-      notice={notice}
-      columns={[
-        { label: "Item", value: (row) => row.orderInfo.item },
-        { label: "Reviewer", value: (row) => accountName(row.orderInfo.buyer) },
-        { label: "Rating", value: (row) => `${row.rating} out of 5` },
-      ]}
-      details={(row) => ({
-        Order: `ORD-${row.order}`,
-        Reviewer: accountName(row.orderInfo.buyer),
-        Seller: accountName(row.orderInfo.seller),
-        Rating: `${row.rating} out of 5 stars`,
-        Review: row.comment,
-      })}
-      actions={(row, close) => (
-        <Decision choices={[row.status === "Hidden" ? "Publish" : "Hide"]} decide={() => {
-          const status = row.status === "Hidden" ? "Published" : "Hidden"
-          setFeedback((current) => current.map((item) => item.id === row.id ? { ...item, status } : item))
-          setNotice(`Review for ${row.orderInfo.item} · ${status} in demo`)
-          close()
-        }} />
-      )}
-    />
   )
 }
 

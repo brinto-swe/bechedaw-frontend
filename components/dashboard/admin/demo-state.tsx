@@ -1,13 +1,12 @@
 "use client"
 
 import { createContext, useContext, useState, type ReactNode } from "react"
-import { listings, reports, reviews } from "@/lib/admin-demo"
+import { listings, reports } from "@/lib/admin-demo"
 
 function useDemoState() {
-  const [feedback, setFeedback] = useState(reviews)
   const [flags, setFlags] = useState(reports)
   const [profile, setProfile] = useState({ name: "Maya Islam", city: "Dhaka" })
-  return { items: listings, feedback, setFeedback, flags, setFlags, profile, setProfile }
+  return { items: listings, flags, setFlags, profile, setProfile }
 }
 
 const DemoContext = createContext<ReturnType<typeof useDemoState> | null>(null)

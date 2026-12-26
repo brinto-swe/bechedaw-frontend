@@ -9,7 +9,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const page = groups.flatMap(({ links }) => links).find(({ path }) => adminRoot + path === pathname)
   const live = page && [
-    "", "/analytics", "/seller-applications", "/users", "/sellers", "/categories", "/listings", "/orders", "/payments",
+    "", "/analytics", "/seller-applications", "/users", "/sellers", "/categories", "/listings", "/orders", "/payments", "/reviews",
   ].includes(page.path)
 
   return (
