@@ -5,11 +5,10 @@ import { categories, listings, reports, reviews } from "@/lib/admin-demo"
 
 function useDemoState() {
   const [items, setItems] = useState(listings)
-  const [groups, setGroups] = useState(categories)
   const [feedback, setFeedback] = useState(reviews)
   const [flags, setFlags] = useState(reports)
   const [profile, setProfile] = useState({ name: "Maya Islam", city: "Dhaka" })
-  return { items, setItems, groups, setGroups, feedback, setFeedback, flags, setFlags, profile, setProfile }
+  return { items, setItems, groups: categories, feedback, setFeedback, flags, setFlags, profile, setProfile }
 }
 
 const DemoContext = createContext<ReturnType<typeof useDemoState> | null>(null)

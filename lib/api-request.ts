@@ -4,9 +4,20 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, method: "GET" | "POST", signal?: AbortSignal): Promise<T> {
+export async function request<T>(
+  path: string,
+  method: "GET" | "POST" | "PATCH",
+  signal?: AbortSignal,
+  body?: object,
+): Promise<T> {
   const url = new URL(path, process.env.NEXT_PUBLIC_AUTH_BASE_URL)
-  const response = await fetch(url, { method, credentials: "include", cache: "no-store", signal })
+  const response = await fetch(url, {
+    method,
+    credentials: "include",
+    cache: "no-store",
+    signal,
+    ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  })
   if (response.status === 401) {
     window.location.replace("/login")
   }

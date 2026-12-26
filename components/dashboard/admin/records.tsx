@@ -31,7 +31,12 @@ export function Status({ value }: { value: string | null }) {
   )
 }
 
-export function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Dialog({ title, close, children, busy = false }: {
+  title: string
+  close: () => void
+  children: ReactNode
+  busy?: boolean
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current!
@@ -43,12 +48,15 @@ export function Dialog({ title, close, children }: { title: string; close: () =>
     <dialog
       ref={dialog}
       aria-labelledby="detail-heading"
-      onCancel={close}
+      onCancel={(event) => {
+        if (busy) event.preventDefault()
+        else close()
+      }}
       className="m-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-5 text-foreground shadow-xl backdrop:bg-black/35 sm:p-7"
     >
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 id="detail-heading" className="wrap-anywhere text-xl font-semibold tracking-tight">{title}</h2>
-        <Button variant="ghost" size="icon" aria-label="Close" onClick={close}>
+        <Button variant="ghost" size="icon" aria-label="Close" disabled={busy} onClick={close}>
           <X aria-hidden="true" />
         </Button>
       </div>

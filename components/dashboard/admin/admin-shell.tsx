@@ -11,7 +11,7 @@ import { DemoProvider } from "./demo-state"
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const page = groups.flatMap(({ links }) => links).find(({ path }) => adminRoot + path === pathname)
-  const live = page && ["/seller-applications", "/users", "/sellers"].includes(page.path)
+  const live = page && ["/seller-applications", "/users", "/sellers", "/categories"].includes(page.path)
 
   return (
     <div className="min-h-dvh bg-[#f7faf9]">
