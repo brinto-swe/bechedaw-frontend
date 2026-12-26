@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly details?: { code?: string; fieldErrors?: Record<string, string[]> }) {
+  constructor(readonly status: number, readonly details?: { message?: string; code?: string; fieldErrors?: Record<string, string[]> }) {
     super("API request failed.")
   }
 }

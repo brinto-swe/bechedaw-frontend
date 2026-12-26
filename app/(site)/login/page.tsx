@@ -11,5 +11,5 @@ export default async function LoginPage({
   const { error, returnTo } = await searchParams
   const returnPath = publicReturnPath(returnTo)
 
-  return <AuthPanel mode="login" callbackFailed={Boolean(error)} returnPath={returnPath} />
+  return <AuthPanel mode="login" callbackFailed={Boolean(error)} banned={error === "BANNED_USER"} returnPath={returnPath} />
 }

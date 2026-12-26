@@ -12,10 +12,11 @@ import { GoogleLogin, signInWithGoogle } from "./google-login"
 type AuthPanelProps = {
   mode: "login" | "register"
   callbackFailed?: boolean
+  banned?: boolean
   returnPath?: string
 }
 
-export function AuthPanel({ mode, callbackFailed, returnPath }: AuthPanelProps) {
+export function AuthPanel({ mode, callbackFailed, banned, returnPath }: AuthPanelProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession()
   const [pending, setPending] = useState<"email" | "google" | null>(null)
   const [emailError, setEmailError] = useState("")
@@ -23,7 +24,7 @@ export function AuthPanel({ mode, callbackFailed, returnPath }: AuthPanelProps) 
   const [accessError, setAccessError] = useState("")
   const registering = mode === "register"
   const callbackError = callbackFailed && !session && pending !== "google"
-    ? "Google sign-in didn’t finish. Please try again."
+    ? banned ? "Your account has been banned. Contact an administrator." : "Google sign-in didn’t finish. Please try again."
     : ""
 
   const userId = session?.user.id
@@ -52,7 +53,9 @@ export function AuthPanel({ mode, callbackFailed, returnPath }: AuthPanelProps) 
         : await authClient.signIn.email({ email, password })
 
       if (result.error) {
-        setEmailError(registering
+        setEmailError(result.error.code === "BANNED_USER"
+          ? "Your account has been banned. Contact an administrator."
+          : registering
           ? "Couldn’t create your account. Check your details or try logging in."
           : "Couldn’t log in. Check your email and password and try again.")
         return

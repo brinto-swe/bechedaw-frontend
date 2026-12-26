@@ -18,6 +18,7 @@ const colors: Record<string, string> = {
   Pending: "bg-amber-50 text-amber-800",
   Rejected: "bg-red-50 text-red-800",
   Suspended: "bg-red-50 text-red-800",
+  Banned: "bg-red-50 text-red-800",
   Failed: "bg-red-50 text-red-800",
   Cancelled: "bg-red-50 text-red-800",
 }
