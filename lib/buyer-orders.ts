@@ -19,7 +19,8 @@ export type BuyerOrdersPage = {
 }
 
 export type OrderReview = { rating: number; comment: string; createdAt: string }
-export type BuyerOrderDetail = BuyerOrder & { review: OrderReview | null }
+type BuyerReview = OrderReview & { publicConsent: boolean }
+export type BuyerOrderDetail = BuyerOrder & { review: BuyerReview | null }
 
 const path = "/api/buyer/orders"
 export const ordersRoot = "/dashboard/buyer/orders"
@@ -36,9 +37,15 @@ export function getOrder(id: string, signal: AbortSignal) {
   return request<BuyerOrderDetail>(`${path}/${encodeURIComponent(id)}`, "GET", signal)
 }
 
-export function submitReview(id: string, rating: number, comment: string) {
-  return request<OrderReview>(`${path}/${encodeURIComponent(id)}/review`, "POST", undefined, {
-    rating, comment: comment.trim(),
+export function submitReview(id: string, rating: number, comment: string, publicConsent: boolean) {
+  return request<BuyerReview>(`${path}/${encodeURIComponent(id)}/review`, "POST", undefined, {
+    rating, comment: comment.trim(), publicConsent,
+  })
+}
+
+export function withdrawReviewConsent(id: string) {
+  return request<BuyerReview>(`${path}/${encodeURIComponent(id)}/review/consent`, "PATCH", undefined, {
+    publicConsent: false,
   })
 }
 
