@@ -7,7 +7,7 @@ import { formatPrice } from "@/lib/public-listings"
 import { Details, Dialog, Filter, panelClass, RecordTable, Status } from "../records"
 import { LoadState, useResource } from "./resource"
 
-type Order = {
+export type Order = {
   id: string
   listingTitle: string
   price: number
@@ -35,7 +35,7 @@ const attemptStatuses = ["Initializing", "Ready", "Reconciliation", "Rejected", 
 const timestamp = new Intl.DateTimeFormat("en-BD", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka",
 })
-const formatTime = (value: string) => timestamp.format(new Date(value))
+export const formatTime = (value: string) => timestamp.format(new Date(value))
 const label = (value: string) => value[0].toUpperCase() + value.slice(1)
 
 function verification(payment: Payment) {

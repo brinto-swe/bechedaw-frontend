@@ -3,10 +3,12 @@
 import { ArrowRight, Banknote, Package, ShoppingBag, Store, Users, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
-import { accounts, bdt, dateLabel, orderDate, orders, revenue } from "@/lib/admin-demo"
+import type { AdminAnalytics } from "@/lib/admin-analytics"
+import { formatPrice } from "@/lib/public-listings"
 import { adminRoot } from "./admin-navigation"
 import { ListingBreakdown, Trends } from "./charts"
-import { useDemo } from "./demo-state"
+import { LoadState, useResource } from "./resource"
+import { formatTime, type Order } from "./transactions"
 import { fieldClass, panelClass, Status } from "../records"
 
 type Metric = { label: string; value: string | number; icon: LucideIcon }
@@ -19,35 +21,71 @@ function Metrics({ metrics }: { metrics: Metric[] }) {
           <dt className="flex items-center gap-2 text-sm text-muted-foreground">
             <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" /> {label}
           </dt>
-          <dd className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
+          <dd className="mt-3 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums wrap-anywhere">{value}</dd>
         </div>
       ))}
     </dl>
   )
 }
 
-export function Overview() {
-  const { items, flags } = useDemo()
-  const pending = [
-    { label: "Seller applications", path: "/seller-applications", count: "Live" },
-    { label: "Listings to review", path: "/listings?status=pending", count: "Live" },
-    { label: "Open reports", path: "/reports?status=Pending", count: flags.filter((flag) => flag.status === "Pending").length },
-    { label: "Pending orders", path: "/orders?status=Pending", count: orders.filter((order) => order.status === "Pending").length },
+const date = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
+
+function useAnalytics(days: number) {
+  return useResource<AdminAnalytics>(`/api/admin/analytics?days=${days}`, 0, "analytics")
+}
+
+function RecentOrders() {
+  const { data, error, retry } = useResource<{ items: Order[] }>("/api/admin/orders?page=1&limit=5", 0, "recent orders")
+  return (
+    <section className={panelClass}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Recent orders</h2>
+        <Link href={adminRoot + "/orders"} className="text-sm font-medium text-primary hover:underline">View orders</Link>
+      </div>
+      {!data ? <LoadState error={error} retry={retry} /> : !data.items.length ? (
+        <p className="text-sm text-muted-foreground">No orders yet.</p>
+      ) : (
+        <ul className="divide-y">
+          {data.items.map((order) => (
+            <li key={order.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+              <div className="min-w-0 flex-1 basis-48 wrap-anywhere">
+                <p className="font-medium">{order.listingTitle}</p>
+                <p className="text-muted-foreground">{order.id} · {formatTime(order.createdAt)}</p>
+              </div>
+              <Status value={order.status[0].toUpperCase() + order.status.slice(1)} />
+              <span className="font-medium">{formatPrice(order.price)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function OverviewSummary() {
+  const { data, error, retry } = useAnalytics(30)
+  if (!data) return <div className={panelClass}><LoadState error={error} retry={retry} /></div>
+
+  const { lifetime, pending, listingStatus, range } = data
+  const shortcuts = [
+    { label: "Seller applications", path: "/seller-applications", count: pending.sellerApplications },
+    { label: "Listings to review", path: "/listings?status=pending", count: pending.listings },
+    { label: "Pending orders", path: "/orders?status=pending", count: pending.orders },
   ]
   return (
     <>
       <Metrics metrics={[
-        { label: "Users", value: accounts.length, icon: Users },
-        { label: "Sellers", value: accounts.filter(({ role }) => role === "Seller").length, icon: Store },
-        { label: "Listings", value: items.length, icon: Package },
-        { label: "Orders", value: orders.length, icon: ShoppingBag },
-        { label: "Revenue", value: bdt(revenue(orders)), icon: Banknote },
+        { label: "Users · All time", value: lifetime.users, icon: Users },
+        { label: "Sellers · All time", value: lifetime.sellers, icon: Store },
+        { label: "Listings · All time", value: lifetime.listings, icon: Package },
+        { label: "Orders · All time", value: lifetime.orders, icon: ShoppingBag },
+        { label: "Gross sales · Last 30 days", value: formatPrice(range.grossSalesBdt), icon: Banknote },
       ]} />
       <div className="grid gap-4 xl:grid-cols-2">
         <section className={panelClass}>
           <h2 className="mb-2 font-semibold">Pending work</h2>
           <div className="divide-y">
-            {pending.map(({ label, path, count }) => (
+            {shortcuts.map(({ label, path, count }) => (
               <Link key={path} href={adminRoot + path}
                 className="flex min-h-12 items-center gap-3 text-sm font-medium hover:text-primary focus-visible:outline-2">
                 {label}
@@ -57,27 +95,55 @@ export function Overview() {
             ))}
           </div>
         </section>
-        <ListingBreakdown items={items} />
+        <ListingBreakdown counts={listingStatus} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">Last 30 days</h2>
         <Link href={adminRoot + "/analytics"} className="text-sm font-medium text-primary hover:underline">View analytics</Link>
       </div>
-      <Trends days={30} />
+      <Trends daily={range.daily} />
+    </>
+  )
+}
+
+export function Overview() {
+  return (
+    <>
+      <OverviewSummary />
+      <RecentOrders />
+    </>
+  )
+}
+
+function Period({ days }: { days: number }) {
+  const { data, error, retry } = useAnalytics(days)
+  if (!data) return <div className={panelClass}><LoadState error={error} retry={retry} /></div>
+
+  const { range } = data
+  return (
+    <>
+      <p role="status" className="text-sm text-muted-foreground">
+        {date.format(new Date(range.startDate))} – {date.format(new Date(range.endDate))} · Asia/Dhaka
+      </p>
+      <Metrics metrics={[
+        { label: "Orders created", value: range.orderCount, icon: ShoppingBag },
+        { label: "Verified paid orders", value: range.paidOrderCount, icon: Package },
+        { label: "Gross sales", value: formatPrice(range.grossSalesBdt), icon: Banknote },
+      ]} />
+      {range.orderCount === 0 && range.paidOrderCount === 0 && (
+        <p className="text-sm text-muted-foreground">No orders or verified payments in this period.</p>
+      )}
+      <Trends daily={range.daily} />
       <section className={panelClass}>
-        <h2 className="mb-2 font-semibold">Recent activity</h2>
-        <ul className="divide-y">
-          {orders.slice(0, 4).map((order) => (
-            <li key={order.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
-              <div className="mr-auto">
-                <p className="font-medium">{order.item}</p>
-                <p className="text-muted-foreground">ORD-{order.id} · {dateLabel(orderDate(order.daysAgo))}</p>
-              </div>
-              <Status value={order.status} />
-              <span className="font-medium">{bdt(order.amount)}</span>
-            </li>
+        <h2 className="mb-3 font-semibold">Outcomes for orders created in this period</h2>
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {Object.entries(range.orderStatus).map(([status, count]) => (
+            <div key={status} className="flex items-center justify-between gap-2 rounded-xl bg-primary/5 p-3 text-sm">
+              <dt className="capitalize">{status}</dt>
+              <dd className="font-semibold">{count}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       </section>
     </>
   )
@@ -85,36 +151,13 @@ export function Overview() {
 
 export function Analytics() {
   const [days, setDays] = useState(30)
-  const rows = orders.filter((order) => order.daysAgo < days)
-  const paid = rows.filter(({ payment }) => payment === "Paid")
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <select className={`${fieldClass} sm:w-auto`} aria-label="Date range" value={days}
-          onChange={(event) => setDays(Number(event.target.value))}>
-          {[7, 30, 90].map((range) => <option key={range} value={range}>Last {range} days</option>)}
-        </select>
-        <p role="status" className="text-sm text-muted-foreground">
-          {dateLabel(orderDate(days - 1))} – {dateLabel(orderDate(0))}
-        </p>
-      </div>
-      <Metrics metrics={[
-        { label: "Orders", value: rows.length, icon: ShoppingBag },
-        { label: "Paid orders", value: paid.length, icon: Package },
-        { label: "Revenue", value: bdt(revenue(rows)), icon: Banknote },
-      ]} />
-      <Trends days={days} />
-      <section className={panelClass}>
-        <h2 className="mb-3 font-semibold">Order outcomes</h2>
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {Array.from(new Set(orders.map(({ status }) => status))).map((status) => (
-            <div key={status} className="flex items-center justify-between gap-2 rounded-xl bg-primary/5 p-3 text-sm">
-              <dt>{status}</dt>
-              <dd className="font-semibold">{rows.filter((row) => row.status === status).length}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <select className={`${fieldClass} sm:w-auto`} aria-label="Date range" value={days}
+        onChange={(event) => setDays(Number(event.target.value))}>
+        {[7, 30, 90].map((range) => <option key={range} value={range}>Last {range} days</option>)}
+      </select>
+      <Period key={days} days={days} />
     </>
   )
 }
