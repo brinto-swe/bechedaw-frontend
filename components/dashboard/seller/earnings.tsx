@@ -8,7 +8,7 @@ import { SellerLoadState, useSellerRequest } from "./resource"
 import { SalesChart } from "./sales-chart"
 import { sellerRoot } from "./seller-navigation"
 
-type EarningsResponse = {
+export type EarningsResponse = {
   days: number
   startDate: string
   endDate: string

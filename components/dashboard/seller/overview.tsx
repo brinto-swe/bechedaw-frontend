@@ -4,9 +4,12 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ArrowRight, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { bdt, dateLabel, delivered, demoDate, sales, totalEarnings } from "@/lib/seller-demo"
+import { formatPrice } from "@/lib/public-listings"
 import { listSellerListings } from "@/lib/seller-listings"
 import { panelClass, Status } from "../records"
+import type { EarningsResponse } from "./earnings"
+import { orderDate, type OrdersPage } from "./orders"
+import { SellerLoadState, useSellerRequest } from "./resource"
 import { SalesChart } from "./sales-chart"
 import { sellerRoot } from "./seller-navigation"
 
@@ -44,13 +47,80 @@ function ListingCount() {
   )
 }
 
-export function Overview() {
-  const points = Array.from({ length: 6 }, (_, index) => {
-    const start = 29 - index * 5
-    const rows = delivered.filter(({ daysAgo }) => daysAgo <= start && daysAgo > start - 5)
-    return { date: demoDate(start).toISOString().slice(0, 10), amount: totalEarnings(rows) }
-  })
+function SalesMetrics() {
+  const { data, error, retry } = useSellerRequest<EarningsResponse>("/api/seller/earnings?days=30")
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <ListingCount />
+        {data ? (
+          <>
+            <section className={panelClass}>
+              <h2 className="font-medium">Paid orders</h2>
+              <p className="text-sm text-muted-foreground">Last 30 days</p>
+              <p className="mt-3 text-2xl font-semibold">{data.paidOrderCount}</p>
+            </section>
+            <section className={panelClass}>
+              <h2 className="font-medium">Gross sales</h2>
+              <p className="text-sm text-muted-foreground">Last 30 days</p>
+              <p className="mt-3 text-2xl font-semibold wrap-anywhere">{formatPrice(data.grossSalesBdt)}</p>
+            </section>
+          </>
+        ) : (
+          <section className={`${panelClass} sm:col-span-2`}>
+            <h2 className="mb-3 font-medium">Sales · Last 30 days</h2>
+            <SellerLoadState resource="earnings" error={error} retry={retry} />
+          </section>
+        )}
+      </div>
+      {data && (
+        <section className={panelClass}>
+          <h2 className="mb-5 font-semibold">Daily sales · Last 30 days</h2>
+          {data.paidOrderCount === 0 && (
+            <p className="mb-4 text-sm text-muted-foreground">No paid orders in the last 30 days.</p>
+          )}
+          <SalesChart points={data.daily} />
+        </section>
+      )}
+    </>
+  )
+}
 
+function RecentOrders() {
+  const { data, error, retry } = useSellerRequest<OrdersPage>("/api/seller/orders?page=1&limit=5")
+  const orders = sellerRoot + "/orders"
+  return (
+    <section className={panelClass}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-semibold">Recent paid orders</h2>
+        <Link href={orders} className="text-sm font-medium text-primary hover:underline">Seller Orders</Link>
+      </div>
+      {!data ? (
+        <SellerLoadState resource="orders" error={error} retry={retry} />
+      ) : data.items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">You haven’t received any paid orders yet.</p>
+      ) : (
+        <ul className="divide-y">
+          {data.items.map((order) => (
+            <li key={order.id}>
+              <Link href={`${orders}?order=${encodeURIComponent(order.id)}`}
+                className="flex flex-wrap items-center gap-3 py-4 text-sm hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring">
+                <div className="min-w-0 flex-1 basis-48 wrap-anywhere">
+                  <p className="font-medium">{order.listingTitle}</p>
+                  <p className="text-muted-foreground">{order.id} · {orderDate.format(new Date(order.createdAt))}</p>
+                </div>
+                <Status value={order.paymentStatus === "paid" ? "Paid" : order.paymentStatus} />
+                <span className="font-semibold">{formatPrice(order.price)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+export function Overview() {
   return (
     <>
       <div className="flex flex-wrap gap-3">
@@ -63,48 +133,8 @@ export function Overview() {
           My listings <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <ListingCount />
-        {[{ label: "Orders received", value: sales.length }, { label: "Earnings", value: bdt(totalEarnings(delivered)) }]
-          .map(({ label, value }) => (
-            <section className={panelClass} key={label}>
-              <div className="flex flex-wrap justify-between gap-2">
-                <h2 className="font-medium">{label}</h2>
-                <span className="text-xs font-medium text-primary">Demo</span>
-              </div>
-              <p className="mt-3 text-2xl font-semibold tracking-tight">{value}</p>
-            </section>
-          ))}
-      </div>
-      <section className={panelClass}>
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          <h2 className="font-semibold">Sales trend · Last 30 days</h2>
-          <span className="text-xs font-medium text-primary">Demo</span>
-        </div>
-        <SalesChart points={points} />
-        <p className="mt-2 text-xs text-muted-foreground">Delivered sales by 5-day period</p>
-      </section>
-      <section className={panelClass}>
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="font-semibold">Recent orders</h2>
-          <span className="text-xs font-medium text-primary">Demo</span>
-          <Link href={sellerRoot + "/orders"} className="ml-auto text-sm font-medium text-primary hover:underline">
-            View orders
-          </Link>
-        </div>
-        <ul className="divide-y">
-          {sales.slice(0, 4).map((order) => (
-            <li key={order.id} className="flex flex-wrap items-center gap-3 py-4 text-sm">
-              <div className="mr-auto">
-                <p className="font-medium">{order.title}</p>
-                <p className="text-muted-foreground">{order.id} · {dateLabel(order.daysAgo)}</p>
-              </div>
-              <Status value={order.status} />
-              <span className="font-semibold">{bdt(order.amount)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SalesMetrics />
+      <RecentOrders />
     </>
   )
 }

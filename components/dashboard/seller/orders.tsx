@@ -1,10 +1,12 @@
 "use client"
 
+import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { SellerLoadState, useSellerRequest } from "./resource"
 import { formatPrice } from "@/lib/public-listings"
 import { Details, Dialog, panelClass, RecordTable, Status } from "../records"
+import { sellerRoot } from "./seller-navigation"
 
 type SellerOrder = {
   id: string
@@ -17,10 +19,10 @@ type SellerOrder = {
   updatedAt: string
 }
 
-type OrdersPage = { items: SellerOrder[]; page: number; limit: number; total: number }
+export type OrdersPage = { items: SellerOrder[]; page: number; limit: number; total: number }
 
 const ordersPath = "/api/seller/orders"
-const date = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
+export const orderDate = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
 const label = (value: string) => value[0].toUpperCase() + value.slice(1)
 
 function OrderDetails({ id, close }: { id: string; close: () => void }) {
@@ -35,17 +37,30 @@ function OrderDetails({ id, close }: { id: string; close: () => void }) {
           Amount: formatPrice(data.price),
           "Order status": <Status value={label(data.status)} />,
           "Payment status": <Status value={label(data.paymentStatus)} />,
-          "Order date": date.format(new Date(data.createdAt)),
-          Updated: date.format(new Date(data.updatedAt)),
+          "Order date": orderDate.format(new Date(data.createdAt)),
+          Updated: orderDate.format(new Date(data.updatedAt)),
         }} />
-      ) : <SellerLoadState resource="orders" error={error} retry={retry} />}
+      ) : <SellerLoadState resource="order details" error={error} retry={retry} />}
     </Dialog>
   )
 }
 
 export function Orders() {
+  const router = useRouter()
+  const selected = useSearchParams().get("order")
+  const showOrder = (id: string) => router.replace(`${sellerRoot}/orders?order=${encodeURIComponent(id)}`, { scroll: false })
+  return (
+    <>
+      <OrdersList showOrder={showOrder} />
+      {selected && (
+        <OrderDetails key={selected} id={selected} close={() => router.replace(`${sellerRoot}/orders`, { scroll: false })} />
+      )}
+    </>
+  )
+}
+
+function OrdersList({ showOrder }: { showOrder: (id: string) => void }) {
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<string>()
   const { data, error, retry } = useSellerRequest<OrdersPage>(`${ordersPath}?page=${page}&limit=10`)
   if (!data) {
     return <div className={panelClass}><SellerLoadState resource="orders" error={error} retry={retry} /></div>
@@ -59,11 +74,11 @@ export function Orders() {
         <RecordTable
           rows={data.items.map((order) => ({ ...order, status: label(order.status) }))}
           title={(order) => order.id}
-          onSelect={(order) => setSelected(order.id)}
+          onSelect={(order) => showOrder(order.id)}
           columns={[
             { label: "Item", value: (order) => order.listingTitle },
             { label: "Order", value: (order) => order.id },
-            { label: "Date", value: (order) => date.format(new Date(order.createdAt)) },
+            { label: "Date", value: (order) => orderDate.format(new Date(order.createdAt)) },
             { label: "Amount", value: (order) => formatPrice(order.price) },
             { label: "Payment", value: (order) => <Status value={label(order.paymentStatus)} /> },
           ]}
@@ -82,7 +97,6 @@ export function Orders() {
           </Button>
         </nav>
       )}
-      {selected && <OrderDetails id={selected} close={() => setSelected(undefined)} />}
     </section>
   )
 }

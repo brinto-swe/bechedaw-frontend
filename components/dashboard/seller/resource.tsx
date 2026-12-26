@@ -30,7 +30,7 @@ export function SellerLoadState({ error, retry, resource }: { error?: number; re
   if (error === undefined) return <p role="status">Loading…</p>
   if (error === 401) return <p role="status">Redirecting to login…</p>
   if (error === 403) return <p role="alert">You don’t have permission to view seller {resource}.</p>
-  if (error === 404) return <p role="alert">Order not found.</p>
+  if (error === 404 && resource === "order details") return <p role="alert">Order not found.</p>
   return (
     <div className="flex flex-wrap items-center gap-3">
       <p role="alert">Couldn’t load {resource}.</p>
