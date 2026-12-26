@@ -4,7 +4,9 @@ const dashboards = {
   admin: { path: "/dashboard/admin", title: "Admin dashboard" },
 } as const
 
-export function isRole(value: unknown): value is keyof typeof dashboards {
+export type Role = keyof typeof dashboards
+
+export function isRole(value: unknown): value is Role {
   return typeof value === "string" && Object.hasOwn(dashboards, value)
 }
 

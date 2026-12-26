@@ -1,8 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
-import { SiteFooter } from "@/components/layout/site-footer"
-import { SiteNavbar } from "@/components/layout/site-navbar"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 
@@ -26,9 +24,7 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider forcedTheme="light" defaultTheme="light" enableSystem={false}>
-          <SiteNavbar />
           {children}
-          <SiteFooter />
         </ThemeProvider>
       </body>
     </html>
