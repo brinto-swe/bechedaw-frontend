@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useDemo } from "./demo-state"
-import { fieldClass, panelClass } from "./records"
+import { fieldClass, panelClass } from "../records"
 
 export function Profile() {
   const { profile, setProfile } = useDemo()

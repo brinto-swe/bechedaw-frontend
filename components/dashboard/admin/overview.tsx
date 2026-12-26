@@ -7,7 +7,7 @@ import { accounts, bdt, dateLabel, orderDate, orders, revenue } from "@/lib/admi
 import { adminRoot } from "./admin-navigation"
 import { ListingBreakdown, Trends } from "./charts"
 import { useDemo } from "./demo-state"
-import { fieldClass, panelClass, Status } from "./records"
+import { fieldClass, panelClass, Status } from "../records"
 
 type Metric = { label: string; value: string | number; icon: LucideIcon }
 

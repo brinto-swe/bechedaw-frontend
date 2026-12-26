@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
@@ -9,13 +10,13 @@ import { createListing } from "@/lib/seller-listings"
 const field = "w-full min-w-0 rounded-xl border bg-white px-3 py-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60 sm:text-sm"
 const label = "grid min-w-0 gap-2 text-sm font-medium"
 
-export function CreateListing({ onCreated }: { onCreated: () => void }) {
+export function CreateListing() {
+  const router = useRouter()
   const [categories, setCategories] = useState<PublicCategory[]>()
   const [categoryError, setCategoryError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
-  const [notice, setNotice] = useState("")
   const submitting = useRef(false)
 
   useEffect(() => {
@@ -49,7 +50,6 @@ export function CreateListing({ onCreated }: { onCreated: () => void }) {
       location: String(data.get("location")).trim(),
       categoryId: String(data.get("categoryId")),
     }
-    setNotice("")
     if (!input.title || !input.description || !input.condition || !input.location) {
       setError("Fill in all listing fields. Spaces alone aren’t enough.")
       return
@@ -61,8 +61,7 @@ export function CreateListing({ onCreated }: { onCreated: () => void }) {
     try {
       await createListing(input)
       form.reset()
-      setNotice("Listing submitted for review.")
-      onCreated()
+      router.push("/dashboard/seller/listings")
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 403) {
         setError("Your account doesn’t have permission to create listings.")
@@ -78,9 +77,8 @@ export function CreateListing({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <section className="min-w-0 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="create-heading">
-      <h2 id="create-heading" className="mb-5 text-xl font-semibold tracking-tight">Create listing</h2>
-      <form onSubmit={submit} onChange={() => { setError(""); setNotice("") }}>
+    <section className="min-w-0 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="seller-heading">
+      <form onSubmit={submit} onChange={() => setError("")}>
         <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2" disabled={saving}>
           <label className={`${label} sm:col-span-2`}>
             Title
@@ -128,7 +126,6 @@ export function CreateListing({ onCreated }: { onCreated: () => void }) {
             </p>
           )}
           {error && <p role="alert" className="text-sm text-red-800 sm:col-span-2">{error}</p>}
-          {notice && <p role="status" className="text-sm font-medium text-primary sm:col-span-2">{notice}</p>}
           <Button type="submit" className="h-11 w-full sm:col-span-2" disabled={saving || !categories?.length}>
             {saving ? "Submitting…" : "Submit listing"}
           </Button>

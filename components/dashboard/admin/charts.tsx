@@ -5,7 +5,7 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts"
 import { bdt, orderDate, orders, revenue, type Listing } from "@/lib/admin-demo"
-import { panelClass } from "./records"
+import { panelClass } from "../records"
 
 const axis = { fontSize: 11, fill: "#4b625d" }
 const colors = { Approved: "#0f766e", Pending: "#d97706", Sold: "#67b9a5", Rejected: "#c76a6a" }

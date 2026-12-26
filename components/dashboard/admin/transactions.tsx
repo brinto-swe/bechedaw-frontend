@@ -1,7 +1,7 @@
 "use client"
 
 import { accountName, bdt, dateLabel, orderDate, orders } from "@/lib/admin-demo"
-import { Records, Status } from "./records"
+import { Records, Status } from "../records"
 
 export function Transactions({ payments = false }: { payments?: boolean }) {
   const rows = orders.map((order) => ({

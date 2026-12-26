@@ -7,7 +7,7 @@ import {
   userListPath, usersPath, type AdminUserDetail, type AdminUsersPage,
 } from "@/lib/admin-users"
 import { ApiError, request } from "@/lib/api-request"
-import { Details, Dialog, fieldClass, Filter, panelClass, RecordTable, Status } from "./records"
+import { Details, Dialog, fieldClass, Filter, panelClass, RecordTable, Status } from "../records"
 
 const pageSize = 20
 const dateFormat = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })

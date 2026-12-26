@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { createCategory, listCategories, updateCategory, type Category } from "@/lib/admin-categories"
 import { ApiError } from "@/lib/api-request"
-import { Dialog, fieldClass, panelClass, Status } from "./records"
+import { Dialog, fieldClass, panelClass, Status } from "../records"
 
 function errorMessage(error: unknown, fallback: string) {
   if (error instanceof ApiError) {

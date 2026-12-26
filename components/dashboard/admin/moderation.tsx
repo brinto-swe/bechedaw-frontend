@@ -4,7 +4,7 @@ import { useState } from "react"
 import { accountName, bdt, orders } from "@/lib/admin-demo"
 import { Button } from "@/components/ui/button"
 import { useDemo } from "./demo-state"
-import { Records } from "./records"
+import { Records } from "../records"
 
 function Decision({ choices, decide }: { choices: string[]; decide: (choice: string) => void }) {
   return (

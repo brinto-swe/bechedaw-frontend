@@ -9,7 +9,7 @@ const price = new Intl.NumberFormat("en-BD", {
   style: "currency",
   currency: "BDT",
   currencyDisplay: "code",
-  minimumFractionDigits: 0,
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
 
@@ -39,11 +39,8 @@ export function MyListings() {
   const pages = data ? Math.ceil(data.total / data.limit) : 0
 
   return (
-    <section className="min-w-0 space-y-4 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="listings-heading">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="listings-heading" className="text-xl font-semibold tracking-tight">My listings</h2>
-        {data && <span className="text-sm text-muted-foreground">{data.total} total</span>}
-      </div>
+    <section className="min-w-0 space-y-4 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="seller-heading">
+      {data && <p className="text-sm text-muted-foreground">{data.total} total</p>}
       {error ? (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className="text-sm text-red-800">{error}</p>
@@ -58,7 +55,7 @@ export function MyListings() {
           {data.items.map((listing) => (
             <li key={listing.id} className="space-y-2 py-4 first:pt-0 wrap-anywhere">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="min-w-0 flex-1 font-semibold">{listing.title}</h3>
+                <h2 className="min-w-0 flex-1 font-semibold">{listing.title}</h2>
                 <span className="text-sm font-medium text-primary">{price.format(listing.price)}</span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
