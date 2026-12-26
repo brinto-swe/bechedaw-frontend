@@ -9,6 +9,7 @@ export async function request<T>(
   method: "GET" | "POST" | "PATCH",
   signal?: AbortSignal,
   body?: object,
+  loginPath = "/login",
 ): Promise<T> {
   const url = new URL(path, process.env.NEXT_PUBLIC_AUTH_BASE_URL)
   const response = await fetch(url, {
@@ -21,7 +22,7 @@ export async function request<T>(
       : body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   })
   if (response.status === 401) {
-    window.location.replace("/login")
+    window.location.replace(loginPath)
   }
   if (!response.ok) throw new ApiError(response.status)
   return response.json()

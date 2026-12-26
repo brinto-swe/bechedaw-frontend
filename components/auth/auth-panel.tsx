@@ -13,9 +13,10 @@ import { SignOutButton } from "./sign-out-button"
 type AuthPanelProps = {
   mode: "login" | "register"
   callbackFailed?: boolean
+  listingPath?: string
 }
 
-export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
+export function AuthPanel({ mode, callbackFailed, listingPath }: AuthPanelProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession()
   const [pending, setPending] = useState<"email" | "google" | null>(null)
   const [emailError, setEmailError] = useState("")
@@ -33,7 +34,7 @@ export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
     getDashboard().then((dashboard) => {
       if (!active) return
       if (dashboard) {
-        window.location.replace(dashboard.path)
+        window.location.replace(dashboard.path === "/dashboard/buyer" && listingPath ? listingPath : dashboard.path)
       } else {
         setAccessError("Your session has expired. Please log in again.")
       }
@@ -41,7 +42,7 @@ export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
       if (active) setAccessError("Couldn’t verify dashboard access. Please try again.")
     })
     return () => { active = false }
-  }, [userId])
+  }, [userId, listingPath])
 
   async function submitEmail(name: string, email: string, password: string, accountIntent?: "buy" | "sell") {
     setPending("email")
@@ -73,7 +74,7 @@ export function AuthPanel({ mode, callbackFailed }: AuthPanelProps) {
     setPending("google")
     setGoogleError("")
     try {
-      const result = await signInWithGoogle()
+      const result = await signInWithGoogle(listingPath)
       if (result.data?.redirect && result.data.url) return
     } catch {
       // Handle failed requests and rejected sign-in attempts alike.

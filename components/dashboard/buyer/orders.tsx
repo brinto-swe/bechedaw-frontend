@@ -1,0 +1,108 @@
+"use client"
+
+import Link from "next/link"
+import { useEffect, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { ApiError } from "@/lib/api-request"
+import { getOrder, getOrders, ordersRoot, type BuyerOrder, type BuyerOrdersPage } from "@/lib/buyer-orders"
+import { formatPrice } from "@/lib/public-listings"
+import { Details, Status } from "../records"
+
+const date = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
+const label = (value: string) => value[0].toUpperCase() + value.slice(1)
+
+function OrderSummary({ order }: { order: BuyerOrder }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 className="min-w-0 flex-1 font-semibold wrap-anywhere">{order.listingTitle}</h2>
+        <p className="font-semibold text-primary">{formatPrice(order.price)}</p>
+      </div>
+      <Details fields={{
+        "Order status": <Status value={label(order.status)} />,
+        "Payment status": <Status value={label(order.paymentStatus)} />,
+        "Order date": date.format(new Date(order.createdAt)),
+      }} />
+    </>
+  )
+}
+
+export function BuyerOrders({ id }: { id?: string }) {
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState<BuyerOrder | BuyerOrdersPage>()
+  const [error, setError] = useState<number>()
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setData(undefined)
+    setError(undefined)
+    const result = id ? getOrder(id, controller.signal) : getOrders(page, controller.signal)
+    result.then((value) => {
+      if (!controller.signal.aborted) setData(value)
+    }).catch((cause) => {
+      if (!controller.signal.aborted) setError(cause instanceof ApiError ? cause.status : 0)
+    })
+    return () => controller.abort()
+  }, [page, id, attempt])
+
+  const list = data && "items" in data ? data : undefined
+  const pages = list ? Math.ceil(list.total / list.limit) : 0
+  const card = "space-y-3 rounded-xl border border-primary/15 bg-white p-4 sm:p-6"
+
+  return (
+    <main className="site-container py-8 md:py-12">
+      <section className="mx-auto max-w-3xl space-y-5 rounded-[22px] bg-primary/10 p-4 sm:p-8">
+        <Link className="font-medium text-primary hover:underline" href={id ? ordersRoot : "/dashboard/buyer"}>
+          {id ? "My Orders" : "Buyer dashboard"}
+        </Link>
+        <h1 className="text-2xl font-semibold tracking-tight">{id ? "Order details" : "My Orders"}</h1>
+        {error === 404 || error === 400 && id ? (
+          <p role="alert" className={card}>Order not found.</p>
+        ) : error === 401 ? (
+          <p role="status">Redirecting to login…</p>
+        ) : error !== undefined ? (
+          <div className={card}>
+            <p role="alert">{error === 403 ? "You don’t have access to these orders." : "Couldn’t load your orders."}</p>
+            <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>Retry</Button>
+          </div>
+        ) : !data ? (
+          <p role="status">Loading {id ? "order" : "orders"}…</p>
+        ) : list ? (
+          <>
+            <p role="status" className="text-sm text-muted-foreground">{list.total} total</p>
+            {list.items.length === 0 ? (
+              <div className={card}>
+                <p>{list.total ? "No orders on this page." : "You haven’t placed any orders yet."}</p>
+                <Link href="/browse" className="font-medium text-primary underline">Browse listings</Link>
+              </div>
+            ) : (
+              <ul className="space-y-4">
+                {list.items.map((order) => (
+                  <li key={order.id} className={card}>
+                    <OrderSummary order={order} />
+                    <Link className="inline-block font-medium text-primary underline" href={`${ordersRoot}/${order.id}`}
+                      aria-label={`View order for ${order.listingTitle}`}>View order</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {pages > 1 && (
+              <nav aria-label="Orders pagination" className="flex flex-wrap items-center justify-between gap-2">
+                <Button variant="outline" className="h-11" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+                <span className="text-sm">Page {list.page} of {pages}</span>
+                <Button variant="outline" className="h-11" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+              </nav>
+            )}
+          </>
+        ) : "listingTitle" in data && (
+          <article className={card}>
+            <OrderSummary order={data} />
+            <p className="text-xs text-muted-foreground wrap-anywhere">Order ID {data.id}</p>
+            <Link className="inline-block font-medium text-primary underline" href={`/listings/${data.listingId}`}>View listing</Link>
+          </article>
+        )}
+      </section>
+    </main>
+  )
+}

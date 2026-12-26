@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import Link from "next/link"
 
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { SellerApplication } from "@/components/dashboard/seller-application"
@@ -20,6 +21,10 @@ export default async function DashboardPage({
           <h1 className="text-3xl font-semibold tracking-tight">{dashboard.title}</h1>
           <SignOutButton />
         </div>
+        <Link href="/dashboard/buyer/orders"
+          className="inline-flex min-h-11 items-center rounded-xl border bg-white px-4 font-medium text-primary hover:bg-primary/5 focus-visible:outline-2">
+          My Orders
+        </Link>
         <SellerApplication />
       </section>
     </main>

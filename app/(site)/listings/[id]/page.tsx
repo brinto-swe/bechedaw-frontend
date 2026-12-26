@@ -2,6 +2,8 @@ import { MapPin, Package } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ListingImage } from "@/components/listings/listing-image"
+import { PlaceOrder } from "@/components/listings/place-order"
+import { verifiedDashboard } from "@/lib/require-dashboard"
 import { fetchListings, formatPrice, type PublicListing } from "@/lib/public-listings"
 
 async function loadListing(id: string): Promise<PublicListing | null> {
@@ -13,7 +15,10 @@ async function loadListing(id: string): Promise<PublicListing | null> {
 
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const listing = await loadListing(id).catch(() => undefined)
+  const [listing, dashboard] = await Promise.all([
+    loadListing(id).catch(() => undefined),
+    verifiedDashboard().catch(() => undefined),
+  ])
   if (listing === null) notFound()
 
   return (
@@ -42,6 +47,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               </span>
             </div>
             {listing.sellerName && <p className="text-sm">Listed by <strong>{listing.sellerName}</strong></p>}
+            {dashboard === undefined ? (
+              <p role="alert" className="text-sm">Couldn’t verify your account. Reload to try again.</p>
+            ) : !dashboard || dashboard.path === "/dashboard/buyer" ? (
+              <PlaceOrder listingId={listing.id} signedIn={!!dashboard} />
+            ) : null}
             <section className="space-y-2 border-t pt-5">
               <h2 className="font-semibold">Description</h2>
               <p className="leading-7 whitespace-pre-wrap text-muted-foreground">{listing.description}</p>

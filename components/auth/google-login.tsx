@@ -3,8 +3,10 @@
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 
-export function signInWithGoogle() {
-  const callbackURL = new URL("/login", window.location.origin).href
+export function signInWithGoogle(listingPath?: string) {
+  const callback = new URL("/login", window.location.origin)
+  if (listingPath) callback.searchParams.set("returnTo", listingPath)
+  const callbackURL = callback.href
   return authClient.signIn.social({
     provider: "google",
     callbackURL,
