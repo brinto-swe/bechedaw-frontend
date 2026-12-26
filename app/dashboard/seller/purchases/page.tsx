@@ -1,7 +1,7 @@
-import { Orders } from "@/components/dashboard/seller/orders"
+import { Purchases } from "@/components/dashboard/seller/purchases"
 import { requireDashboard } from "@/lib/require-dashboard"
 
 export default async function PurchasesPage() {
   await requireDashboard("seller")
-  return <Orders buying />
+  return <Purchases />
 }
