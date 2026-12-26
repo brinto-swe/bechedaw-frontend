@@ -8,8 +8,9 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string | string[]; returnTo?: string | string[] }>
 }) {
   const { error, returnTo } = await searchParams
-  const listingPath = typeof returnTo === "string" && /^\/listings\/[a-f0-9]{24}$/i.test(returnTo)
+  const returnPath = typeof returnTo === "string" &&
+    (returnTo === "/browse" || /^\/listings\/[a-f0-9]{24}$/i.test(returnTo))
     ? returnTo : undefined
 
-  return <AuthPanel mode="login" callbackFailed={Boolean(error)} listingPath={listingPath} />
+  return <AuthPanel mode="login" callbackFailed={Boolean(error)} returnPath={returnPath} />
 }
