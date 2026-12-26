@@ -29,8 +29,8 @@ export function placeOrder(listingId: string, loginPath: string) {
   return request<BuyerOrder>(path, "POST", undefined, { listingId }, loginPath)
 }
 
-export function getOrders(page: number, signal: AbortSignal) {
-  return request<BuyerOrdersPage>(`${path}?page=${page}&limit=10`, "GET", signal)
+export function getOrders(page: number, signal: AbortSignal, limit = 10) {
+  return request<BuyerOrdersPage>(`${path}?page=${page}&limit=${limit}`, "GET", signal)
 }
 
 export function getOrder(id: string, signal: AbortSignal) {

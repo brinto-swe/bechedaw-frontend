@@ -7,7 +7,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
-import { authClient } from "@/lib/auth-client"
+import { useSignOut } from "@/components/auth/use-sign-out"
 import { getDashboard } from "@/lib/dashboard"
 
 const item = "flex min-h-11 cursor-pointer items-center rounded-xl px-4 text-base outline-none data-highlighted:bg-primary/10 data-highlighted:text-primary"
@@ -17,8 +17,7 @@ export function AccountMenu({ name, image }: { name: string; image?: string | nu
   const [dashboard, setDashboard] = useState<string>()
   const [accessError, setAccessError] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [pending, setPending] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const { signOut, pending, failed } = useSignOut()
 
   useEffect(() => {
     let active = true
@@ -35,23 +34,6 @@ export function AccountMenu({ name, image }: { name: string; image?: string | nu
     return () => { active = false }
   }, [pathname, attempt])
 
-  async function signOut() {
-    if (pending) return
-    setPending(true)
-    setFailed(false)
-    try {
-      const { error } = await authClient.signOut()
-      if (!error) {
-        window.location.replace("/login")
-        return
-      }
-    } catch {
-      // A failed request leaves the current session in place.
-    }
-    setPending(false)
-    setFailed(true)
-  }
-
   const links = dashboard ? [{ label: "Dashboard", href: dashboard }] : []
   if (dashboard === "/dashboard/buyer") {
     links.push({ label: "My orders", href: dashboard + "/orders" })
@@ -60,8 +42,8 @@ export function AccountMenu({ name, image }: { name: string; image?: string | nu
   } else if (dashboard === "/dashboard/admin") {
     links.push({ label: "Seller applications", href: dashboard + "/seller-applications" })
   }
-  if (dashboard && dashboard !== "/dashboard/buyer") {
-    links.push({ label: "Profile settings", href: dashboard + "/profile" })
+  if (dashboard) {
+    links.push({ label: dashboard === "/dashboard/buyer" ? "Profile" : "Profile settings", href: dashboard + "/profile" })
   }
 
   return (
