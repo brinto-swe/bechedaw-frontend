@@ -2,6 +2,7 @@ import { cookies } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 
 import { SignOutButton } from "@/components/auth/sign-out-button"
+import { AdminShell } from "@/components/dashboard/admin/admin-shell"
 import { PendingApplications } from "@/components/dashboard/pending-applications"
 import { SellerApplication } from "@/components/dashboard/seller-application"
 import { getDashboard, isRole } from "@/lib/dashboard"
@@ -24,6 +25,14 @@ export default async function DashboardPage({
   if (!dashboard) redirect("/login")
   if (dashboard.path !== `/dashboard/${role}`) redirect(dashboard.path)
 
+  if (role === "admin") {
+    return (
+      <AdminShell title="Seller applications">
+        <PendingApplications />
+      </AdminShell>
+    )
+  }
+
   return (
     <main className="site-container py-10 md:py-16">
       <section className="space-y-6 rounded-[22px] bg-primary/10 p-6 sm:p-10">
@@ -31,7 +40,7 @@ export default async function DashboardPage({
           <h1 className="text-3xl font-semibold tracking-tight">{dashboard.title}</h1>
           <SignOutButton />
         </div>
-        {role === "admin" ? <PendingApplications /> : <SellerApplication />}
+        <SellerApplication />
       </section>
     </main>
   )
