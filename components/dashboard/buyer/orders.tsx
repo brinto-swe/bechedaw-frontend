@@ -4,10 +4,11 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
-import { getOrder, getOrders, ordersRoot, type BuyerOrder, type BuyerOrdersPage } from "@/lib/buyer-orders"
+import { getOrder, getOrders, ordersRoot, type BuyerOrder, type BuyerOrderDetail, type BuyerOrdersPage } from "@/lib/buyer-orders"
 import { formatPrice } from "@/lib/public-listings"
 import { Details, Status } from "../records"
 import { CheckoutForm } from "./checkout-form"
+import { OrderReview } from "./order-review"
 
 const date = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
 const label = (value: string) => value[0].toUpperCase() + value.slice(1)
@@ -30,7 +31,7 @@ function OrderSummary({ order }: { order: BuyerOrder }) {
 
 export function BuyerOrders({ id }: { id?: string }) {
   const [page, setPage] = useState(1)
-  const [data, setData] = useState<BuyerOrder | BuyerOrdersPage>()
+  const [data, setData] = useState<BuyerOrderDetail | BuyerOrdersPage>()
   const [error, setError] = useState<number>()
   const [attempt, setAttempt] = useState(0)
   const reload = () => setAttempt((value) => value + 1)
@@ -110,6 +111,7 @@ export function BuyerOrders({ id }: { id?: string }) {
             <OrderSummary order={data} />
             <p className="text-xs text-muted-foreground wrap-anywhere">Order ID {data.id}</p>
             <Link className="inline-block font-medium text-primary underline" href={`/listings/${data.listingId}`}>View listing</Link>
+            <OrderReview key={data.id} order={data} onRefresh={setData} />
             {data.status === "pending" && data.paymentStatus === "unpaid" && (
               data.checkoutState === "reconciliation" || data.checkoutState === "initializing" ? (
                 <div className="space-y-3 border-t pt-4">

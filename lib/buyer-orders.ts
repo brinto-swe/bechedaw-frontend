@@ -18,6 +18,9 @@ export type BuyerOrdersPage = {
   limit: number
 }
 
+export type OrderReview = { rating: number; comment: string; createdAt: string }
+export type BuyerOrderDetail = BuyerOrder & { review: OrderReview | null }
+
 const path = "/api/buyer/orders"
 export const ordersRoot = "/dashboard/buyer/orders"
 
@@ -30,7 +33,13 @@ export function getOrders(page: number, signal: AbortSignal) {
 }
 
 export function getOrder(id: string, signal: AbortSignal) {
-  return request<BuyerOrder>(`${path}/${encodeURIComponent(id)}`, "GET", signal)
+  return request<BuyerOrderDetail>(`${path}/${encodeURIComponent(id)}`, "GET", signal)
+}
+
+export function submitReview(id: string, rating: number, comment: string) {
+  return request<OrderReview>(`${path}/${encodeURIComponent(id)}/review`, "POST", undefined, {
+    rating, comment: comment.trim(),
+  })
 }
 
 export function startCheckout(id: string, customer: Record<string, string>) {
