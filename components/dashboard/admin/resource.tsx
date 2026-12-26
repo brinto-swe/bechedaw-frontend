@@ -7,12 +7,14 @@ import { ApiError, request } from "@/lib/api-request"
 export function useResource<T>(path: string, delay = 0, resource = "account data") {
   const [data, setData] = useState<T>()
   const [error, setError] = useState("")
+  const [errorStatus, setErrorStatus] = useState<number>()
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
     setData(undefined)
     setError("")
+    setErrorStatus(undefined)
     const timer = window.setTimeout(() => {
       request<T>(path, "GET", controller.signal)
         .then((result) => {
@@ -20,6 +22,7 @@ export function useResource<T>(path: string, delay = 0, resource = "account data
         })
         .catch((cause) => {
           if (controller.signal.aborted) return
+          if (cause instanceof ApiError) setErrorStatus(cause.status)
           if (cause instanceof ApiError && cause.status === 403) {
             setError(`You don’t have permission to view ${resource}.`)
           } else {
@@ -33,7 +36,7 @@ export function useResource<T>(path: string, delay = 0, resource = "account data
     }
   }, [path, delay, attempt, resource])
 
-  return { data, error, retry: () => setAttempt((value) => value + 1) }
+  return { data, error, errorStatus, retry: () => setAttempt((value) => value + 1) }
 }
 
 export function LoadState({ error, retry }: { error: string; retry: () => void }) {

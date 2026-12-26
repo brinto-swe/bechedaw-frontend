@@ -83,8 +83,9 @@ export function Details({ fields }: { fields: Fields }) {
 type RecordRow = { id: string; status: string }
 type Column<T> = { label: string; value: (row: T) => ReactNode }
 
-export function Filter({ label, value, options, change }: {
+export function Filter({ label, value, options, change, allLabel }: {
   label: string
+  allLabel?: string
   value: string
   options: string[]
   change: (value: string) => void
@@ -92,7 +93,7 @@ export function Filter({ label, value, options, change }: {
   return (
     <select aria-label={label} value={value} onChange={(event) => change(event.target.value)}
       className={`${fieldClass} sm:w-auto`}>
-      <option value="">{label === "Role" ? "All roles" : "All statuses"}</option>
+      <option value="">{allLabel ?? (label === "Role" ? "All roles" : "All statuses")}</option>
       {options.map((option) => <option key={option}>{option}</option>)}
     </select>
   )
