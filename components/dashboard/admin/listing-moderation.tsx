@@ -6,7 +6,7 @@ import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import {
-  listingsPath, moderateListing, statuses, type AdminListing, type Decision, type ListingsPage,
+  listingsPath, moderateListing, setFeatured, statuses, type AdminListing, type Decision, type ListingsPage,
 } from "@/lib/admin-listings"
 import { Details, Dialog, fieldClass, panelClass, RecordTable, Status } from "../records"
 import { ListingImage } from "@/components/listings/listing-image"
@@ -18,6 +18,10 @@ const date = new Intl.DateTimeFormat("en-BD", {
 })
 const label = (value: string) => value ? value[0].toUpperCase() + value.slice(1) : "All"
 
+function FeaturedBadge() {
+  return <span className="inline-block rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">Featured</span>
+}
+
 function ListingDetails({ id, close, refresh }: { id: string; close: () => void; refresh: () => void }) {
   const { data, error, retry } = useResource<AdminListing>(`${listingsPath}/${encodeURIComponent(id)}`, 0, "listing details")
   const [action, setAction] = useState<Decision["decision"]>()
@@ -27,6 +31,29 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
   const [busy, setBusy] = useState(false)
   const submitting = useRef(false)
   const history = [...(data?.moderationHistory ?? []), ...(data?.moderation ? [data.moderation] : [])]
+
+  async function changeFeatured() {
+    if (!data?.canFeature || submitting.current) return
+    submitting.current = true
+    setBusy(true)
+    setFailure("")
+    setMessage("")
+    try {
+      const result = await setFeatured(id, !data.isFeatured)
+      setMessage(result.isFeatured ? "Listing featured." : "Listing unfeatured.")
+      refresh()
+      retry()
+    } catch (cause) {
+      setFailure((cause instanceof ApiError && cause.details?.message) || "Couldn’t update the featured status. Please try again.")
+      if (cause instanceof ApiError && (cause.status === 409 || cause.status === 404)) {
+        refresh()
+        retry()
+      }
+    } finally {
+      submitting.current = false
+      setBusy(false)
+    }
+  }
 
   async function submit() {
     if (!action || submitting.current) return
@@ -61,6 +88,7 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
   return (
     <Dialog title={data?.title ?? "Listing details"} close={close} busy={busy}>
       {message && <p role="status" className="mb-4 font-medium text-primary">{message}</p>}
+      {failure && <p role="alert" className="mb-4 text-sm text-red-800">{failure}</p>}
       {!data ? <LoadState error={error} retry={retry} /> : (
         <>
           <div className="mb-4 overflow-hidden rounded-xl">
@@ -76,7 +104,14 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
             Description: <span className="whitespace-pre-wrap">{data.description}</span>,
             Submitted: date.format(new Date(data.createdAt)),
             Status: <Status value={label(data.status)} />,
+            ...(data.isFeatured && { Placement: <FeaturedBadge /> }),
           }} />
+          {data.canFeature && (
+            <Button className="mt-4 h-11" variant={data.isFeatured ? "outline" : "default"}
+              disabled={busy} onClick={changeFeatured}>
+              {busy ? "Saving…" : data.isFeatured ? "Unfeature" : "Feature"}
+            </Button>
+          )}
           {history.length > 0 && (
             <section className="mt-4 rounded-xl bg-primary/5 p-4">
               <h3 className="font-semibold">Moderation history</h3>
@@ -92,7 +127,7 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
               ))}
             </section>
           )}
-          {data.status === "pending" && !message && (
+          {data.status === "pending" && (
             <div className="mt-5 space-y-3">
               {action === "approve" && <p>Approve this listing?</p>}
               {action === "reject" && (
@@ -102,7 +137,6 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
                     value={reason} onChange={(event) => { setReason(event.target.value); setFailure("") }} />
                 </label>
               )}
-              {failure && <p role="alert" className="text-sm text-red-800">{failure}</p>}
               <div className="flex flex-wrap gap-3">
                 {action ? (
                   <>
@@ -146,7 +180,12 @@ function ListingQueue({ status }: { status: string }) {
               title={(row) => row.title}
               onSelect={(row) => setSelected(row.id)}
               columns={[
-                { label: "Listing", value: (row) => row.title },
+                { label: "Listing", value: (row) => (
+                  <span className="flex flex-wrap items-center gap-2">
+                    {row.title}
+                    {row.isFeatured && <FeaturedBadge />}
+                  </span>
+                ) },
                 { label: "Seller", value: (row) => row.sellerName ?? "—" },
                 { label: "Category", value: (row) => row.categoryName ?? "—" },
                 { label: "Price", value: (row) => price.format(row.price) },
@@ -164,7 +203,7 @@ function ListingQueue({ status }: { status: string }) {
       )}
       {selected && (
         <ListingDetails id={selected} close={() => setSelected(undefined)}
-          refresh={() => { if (page === 1) retry(); else setPage(1) }} />
+          refresh={retry} />
       )}
     </section>
   )

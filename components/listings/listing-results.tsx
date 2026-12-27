@@ -9,8 +9,9 @@ import { ListingCard } from "./listing-card"
 import { ListingPagination } from "./listing-pagination"
 import { WishlistButton } from "./wishlist-button"
 
-export function ListingResults({ path, pageHref, maxItems, buyer, sort, from }: {
+export function ListingResults({ path, pageHref, maxItems, buyer, sort, from, emptyMessage = "No listings found." }: {
   path: string
+  emptyMessage?: string
   buyer?: boolean
   pageHref?: (page: number) => string
   maxItems?: number
@@ -64,7 +65,7 @@ export function ListingResults({ path, pageHref, maxItems, buyer, sort, from }: 
         !pageHref && <p role="status">Loading listings…</p>
       ) : data.items.length === 0 ? (
         <div className="rounded-xl border bg-white p-6 text-center">
-          <p>{data.total ? "No listings on this page." : "No listings found."}</p>
+          <p>{data.total ? "No listings on this page." : emptyMessage}</p>
           {pageHref && data.page > 1 && <Link href={pageHref(1)} className="text-primary underline">Return to page 1</Link>}
         </div>
       ) : (

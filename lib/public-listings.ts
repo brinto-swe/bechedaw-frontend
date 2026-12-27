@@ -1,6 +1,7 @@
 export type PublicListing = {
   id: string
   title: string
+  isFeatured: boolean
   description: string
   price: number
   condition: string

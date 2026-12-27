@@ -18,7 +18,9 @@ export type AdminListing = {
   location: string
   description: string
   createdAt: string
-  status: ListingStatus
+  status: ListingStatus | "sold"
+  canFeature: boolean
+  isFeatured: boolean
   moderation: Moderation | null
   moderationHistory?: Moderation[]
 }
@@ -34,4 +36,10 @@ export const listingsPath = "/api/admin/listings"
 
 export function moderateListing(id: string, input: Decision) {
   return request<AdminListing>(`${listingsPath}/${encodeURIComponent(id)}/moderation`, "PATCH", undefined, input)
+}
+
+export function setFeatured(id: string, isFeatured: boolean) {
+  return request<{ id: string; isFeatured: boolean }>(
+    `${listingsPath}/${encodeURIComponent(id)}/featured`, "PATCH", undefined, { isFeatured },
+  )
 }
