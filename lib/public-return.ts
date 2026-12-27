@@ -1,5 +1,5 @@
 export function isPublicPage(path: string) {
-  return ["/", "/browse", "/about", "/contact"].includes(path) || /^\/listings\/[a-f0-9]{24}$/i.test(path)
+  return ["/", "/browse", "/categories", "/about", "/contact"].includes(path) || /^\/listings\/[a-f0-9]{24}$/i.test(path)
 }
 
 export function publicReturnPath(value: unknown) {

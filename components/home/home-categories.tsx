@@ -8,7 +8,7 @@ import { listPublicCategories, type PublicCategory } from "@/lib/public-categori
 
 import { CategoryImage } from "@/components/listings/category-image"
 
-export function HomeCategories() {
+export function HomeCategories({ showAll = false }: { showAll?: boolean }) {
   const [categories, setCategories] = useState<PublicCategory[]>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -39,11 +39,15 @@ export function HomeCategories() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">Something for everyone</p>
-            <h2 id="categories-heading" className="text-3xl font-bold tracking-tight">Explore by category</h2>
+            {showAll ? (
+              <h1 id="categories-heading" className="text-3xl font-bold tracking-tight">All categories</h1>
+            ) : (
+              <h2 id="categories-heading" className="text-3xl font-bold tracking-tight">Explore by category</h2>
+            )}
             <p className="text-muted-foreground">Find something for your home, your commute or your next hobby.</p>
           </div>
-          <Link href="/browse" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
-            Browse everything <ArrowRight className="size-4" aria-hidden="true" />
+          <Link href={showAll ? "/browse" : "/categories"} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            {showAll ? "Browse everything" : "View all"} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       {failed ? (
@@ -61,8 +65,10 @@ export function HomeCategories() {
       ) : categories.length === 0 ? (
         <p role="status" className="text-sm text-muted-foreground">No categories available yet.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-          {categories.map(({ id, name, slug, imageUrl, listingCount }) => (
+        <ul className={showAll
+          ? "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+          : "grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 max-lg:[&>li:nth-child(n+5)]:hidden lg:max-xl:[&>li:nth-child(n+7)]:hidden"}>
+          {(showAll ? categories : categories.slice(0, 8)).map(({ id, name, slug, imageUrl, listingCount }) => (
             <li key={id} className="min-w-0">
               <Link href={`/browse?category=${encodeURIComponent(slug)}`}
                 className="flex h-full flex-col items-center rounded-[1.25rem] bg-white px-2 py-5 text-center text-sm font-semibold wrap-anywhere transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring">
