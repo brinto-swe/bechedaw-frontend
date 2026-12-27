@@ -1,7 +1,7 @@
-import { Profile } from "@/components/dashboard/seller/profile"
+import { AccountProfile } from "@/components/dashboard/account-profile"
 import { requireDashboard } from "@/lib/require-dashboard"
 
 export default async function ProfilePage() {
   await requireDashboard("seller")
-  return <Profile />
+  return <AccountProfile />
 }
