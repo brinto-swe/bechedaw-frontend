@@ -42,6 +42,7 @@ export function SiteFooter() {
             <ul className="space-y-3 text-sm text-white/75">
               <li><Link className="hover:text-white hover:underline" href="/about">Our story</Link></li>
               <li><Link className="hover:text-white hover:underline" href="/contact">Contact us</Link></li>
+              <li><Link className="hover:text-white hover:underline" href="/terms">Terms</Link></li>
               <li><Link className="hover:text-white hover:underline" href="/#how-it-works-heading">How it works</Link></li>
             </ul>
           </nav>
