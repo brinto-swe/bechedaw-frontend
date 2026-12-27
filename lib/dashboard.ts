@@ -1,3 +1,5 @@
+import { authenticatedFetch } from "./api-request"
+
 const dashboards = {
   buyer: { path: "/dashboard/buyer", title: "Buyer dashboard" },
   seller: { path: "/dashboard/seller", title: "Seller dashboard" },
@@ -11,12 +13,7 @@ export function isRole(value: unknown): value is Role {
 }
 
 export async function getDashboard(sessionCookie?: string) {
-  const response = await fetch(new URL("/api/me", process.env.NEXT_PUBLIC_AUTH_BASE_URL), {
-    credentials: "include",
-    cache: "no-store",
-    redirect: "error",
-    headers: sessionCookie ? { cookie: sessionCookie } : undefined,
-  })
+  const response = await authenticatedFetch("/api/me", {}, sessionCookie)
   if (response.status === 401) return null
   if (response.status === 403) throw new Error("This account has no dashboard access.")
   if (!response.ok) throw new Error("Unable to check dashboard access.")
