@@ -1,10 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ListingImage } from "@/components/listings/listing-image"
 import { ApiError } from "@/lib/api-request"
-import { listSellerListings, type ListingsPage } from "@/lib/seller-listings"
+import { deleteListing, listSellerListings, type ListingsPage, type SellerListing } from "@/lib/seller-listings"
+import { Dialog } from "../records"
 
 const price = new Intl.NumberFormat("en-BD", {
   style: "currency",
@@ -19,6 +21,11 @@ export function MyListings() {
   const [data, setData] = useState<ListingsPage>()
   const [error, setError] = useState("")
   const [attempt, setAttempt] = useState(0)
+  const [selected, setSelected] = useState<SellerListing>()
+  const [deleting, setDeleting] = useState(false)
+  const [notice, setNotice] = useState("")
+  const [deleteError, setDeleteError] = useState("")
+  const submitting = useRef(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -26,7 +33,10 @@ export function MyListings() {
     setError("")
     listSellerListings(page, controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setData(result)
+        if (controller.signal.aborted) return
+        const lastPage = Math.max(1, Math.ceil(result.total / result.limit))
+        if (page > lastPage) setPage(lastPage)
+        else setData(result)
       })
       .catch((cause) => {
         if (controller.signal.aborted) return
@@ -39,9 +49,34 @@ export function MyListings() {
 
   const pages = data ? Math.ceil(data.total / data.limit) : 0
 
+  async function confirmDelete() {
+    if (!selected || submitting.current) return
+    submitting.current = true
+    setDeleting(true)
+    setDeleteError("")
+    try {
+      await deleteListing(selected.id)
+      setNotice("Listing deleted.")
+      setSelected(undefined)
+      setAttempt((value) => value + 1)
+    } catch (cause) {
+      if (cause instanceof ApiError && (cause.status === 409 || cause.status === 404)) {
+        setSelected(undefined)
+        setNotice(cause.details?.message ?? "This listing can’t be deleted.")
+        setAttempt((value) => value + 1)
+      } else {
+        setDeleteError("Couldn’t delete this listing. Please try again.")
+      }
+    } finally {
+      setDeleting(false)
+      submitting.current = false
+    }
+  }
+
   return (
     <section className="min-w-0 space-y-4 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="seller-heading">
       {data && <p className="text-sm text-muted-foreground">{data.total} total</p>}
+      {notice && <p role="status" className="text-sm font-medium">{notice}</p>}
       {error ? (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className="text-sm text-red-800">{error}</p>
@@ -64,9 +99,18 @@ export function MyListings() {
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="text-muted-foreground">{listing.condition}</span>
                   <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                    {listing.status === "pending" ? "Pending review" : listing.status}
+                    {listing.status === "pending" ? "Pending review" : listing.status[0].toUpperCase() + listing.status.slice(1)}
                   </span>
                 </div>
+                {listing.status !== "sold" && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/dashboard/seller/listings/${encodeURIComponent(listing.id)}/edit`}
+                      className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary hover:bg-primary/5"
+                      aria-label={`Edit ${listing.title}`}>Edit</Link>
+                    <Button variant="ghost" className="h-11 text-red-800" aria-label={`Delete ${listing.title}`}
+                      onClick={() => { setNotice(""); setDeleteError(""); setSelected(listing) }}>Delete</Button>
+                  </div>
+                )}
               </div>
             </li>
           ))}
@@ -82,6 +126,18 @@ export function MyListings() {
             Next
           </Button>
         </nav>
+      )}
+      {selected && (
+        <Dialog title="Delete listing?" close={() => setSelected(undefined)} busy={deleting}>
+          <p className="wrap-anywhere">Delete “{selected.title}” from My listings? This removes it from Browse and closes unpaid orders.</p>
+          {deleteError && <p role="alert" className="mt-3 text-sm text-red-800">{deleteError}</p>}
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button variant="outline" disabled={deleting} onClick={() => setSelected(undefined)}>Cancel</Button>
+            <Button variant="destructive" disabled={deleting} onClick={confirmDelete}>
+              {deleting ? "Deleting…" : "Delete listing"}
+            </Button>
+          </div>
+        </Dialog>
       )}
     </section>
   )

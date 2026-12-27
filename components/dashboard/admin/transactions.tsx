@@ -30,7 +30,7 @@ type Payment = {
 type Transaction = Order | Payment
 type TransactionsPage = { items: Transaction[]; page: number; limit: number; total: number }
 
-const orderStatuses = ["Pending", "Paid"]
+const orderStatuses = ["Pending", "Paid", "Superseded"]
 const attemptStatuses = ["Initializing", "Ready", "Reconciliation", "Rejected", "Released", "Paid"]
 const timestamp = new Intl.DateTimeFormat("en-BD", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka",

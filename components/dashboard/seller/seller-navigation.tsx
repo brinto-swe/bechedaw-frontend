@@ -71,7 +71,7 @@ export function SellerNavigation() {
             <p className="px-3 py-1 text-xs font-medium text-muted-foreground">{label}</p>
             {links.map(({ path, title, icon: Icon }) => {
               const href = sellerRoot + path
-              const active = pathname === href
+              const active = pathname === href || (path === "/listings" && pathname.startsWith(href + "/"))
               return (
                 <Link
                   key={href}

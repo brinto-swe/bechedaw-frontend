@@ -7,7 +7,7 @@ export type AdminAnalytics = {
     startDate: string
     endDate: string
     orderCount: number
-    orderStatus: { pending: number; paid: number }
+    orderStatus: { pending: number; paid: number; superseded: number }
     paidOrderCount: number
     grossSalesBdt: number
     daily: { date: string; orderCount: number; paidOrderCount: number; grossSalesBdt: number }[]

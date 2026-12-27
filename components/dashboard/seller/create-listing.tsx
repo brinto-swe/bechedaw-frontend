@@ -1,17 +1,19 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
-import { createListing } from "@/lib/seller-listings"
+import { createListing, updateListing, type SellerListing } from "@/lib/seller-listings"
+import { ListingImage } from "@/components/listings/listing-image"
 import { imageSizeError, ImagePicker, maxImageBytes } from "../image-picker"
 
 const field = "w-full min-w-0 rounded-xl border bg-white px-3 py-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60 sm:text-sm"
 const label = "grid min-w-0 gap-2 text-sm font-medium"
 
-export function CreateListing() {
+export function CreateListing({ listing }: { listing?: SellerListing }) {
   const router = useRouter()
   const [categories, setCategories] = useState<PublicCategory[]>()
   const [categoryError, setCategoryError] = useState(false)
@@ -65,13 +67,18 @@ export function CreateListing() {
     setSaving(true)
     setError("")
     try {
-      await createListing(input, image)
+      if (listing) await updateListing(listing.id, input)
+      else await createListing(input, image)
       form.reset()
       setImage(undefined)
       router.push("/dashboard/seller/listings")
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 403) {
-        setError("Your account doesn’t have permission to create listings.")
+      if (cause instanceof ApiError && cause.status === 409) {
+        setError(cause.details?.message ?? "This listing can’t be changed right now.")
+      } else if (cause instanceof ApiError && cause.status === 404) {
+        setError("This listing is no longer available.")
+      } else if (cause instanceof ApiError && cause.status === 403) {
+        setError("Your account doesn’t have permission to manage listings.")
       } else if (cause instanceof ApiError && cause.status === 413) {
         setError(imageSizeError)
       } else if (cause instanceof ApiError && cause.status === 502) {
@@ -91,23 +98,28 @@ export function CreateListing() {
     <section className="min-w-0 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="seller-heading">
       <form onSubmit={submit} onChange={() => setError("")}>
         <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2" disabled={saving}>
-          <ImagePicker image={image} onChange={setImage} />
+          {listing ? (
+            <div className="flex items-center gap-3 sm:col-span-2">
+              <ListingImage src={listing.imageUrl} alt={listing.title} thumbnail />
+              <p className="text-sm text-muted-foreground">Your current image stays. Changes go back for review and close unpaid orders.</p>
+            </div>
+          ) : <ImagePicker image={image} onChange={setImage} />}
           <label className={`${label} sm:col-span-2`}>
             Title
-            <input name="title" required maxLength={120} className={field} />
+            <input name="title" defaultValue={listing?.title} required maxLength={120} className={field} />
           </label>
           <label className={`${label} sm:col-span-2`}>
             Description
-            <textarea name="description" rows={4} required maxLength={5000} className={field} />
+            <textarea name="description" defaultValue={listing?.description} rows={4} required maxLength={5000} className={field} />
           </label>
           <label className={label}>
             Price (BDT)
             <input name="price" type="number" inputMode="decimal" min="0.01" step="0.01"
-              max={Number.MAX_SAFE_INTEGER / 100} required className={field} />
+              defaultValue={listing?.price} max={Number.MAX_SAFE_INTEGER / 100} required className={field} />
           </label>
           <label className={label}>
             Condition
-            <input name="condition" list="listing-conditions" required maxLength={60} className={field} />
+            <input name="condition" defaultValue={listing?.condition} list="listing-conditions" required maxLength={60} className={field} />
             <datalist id="listing-conditions">
               <option value="Like new" />
               <option value="Good" />
@@ -116,12 +128,15 @@ export function CreateListing() {
           </label>
           <label className={label}>
             Location
-            <input name="location" required maxLength={120} className={field} />
+            <input name="location" defaultValue={listing?.location} required maxLength={120} className={field} />
           </label>
           <label className={label}>
             Category
-            <select name="categoryId" required disabled={!categories?.length} className={field} defaultValue="">
+            <select name="categoryId" required disabled={!categories?.length} className={field} defaultValue={listing?.categoryId ?? ""}>
               <option value="" disabled>Select a category</option>
+              {listing && !categories?.some(({ id }) => id === listing.categoryId) && (
+                <option value={listing.categoryId} disabled>{categories ? "Inactive category — select another" : "Loading category…"}</option>
+              )}
               {categories?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>
@@ -139,8 +154,10 @@ export function CreateListing() {
           )}
           {error && <p role="alert" className="text-sm text-red-800 sm:col-span-2">{error}</p>}
           <Button type="submit" className="h-11 w-full sm:col-span-2" disabled={saving || !categories?.length}>
-            {saving ? "Submitting…" : "Submit listing"}
+            {saving ? "Saving…" : listing ? "Save changes" : "Submit listing"}
           </Button>
+          {listing && <Link className="text-center text-sm font-medium text-primary underline sm:col-span-2"
+            href="/dashboard/seller/listings">Back to My listings</Link>}
         </fieldset>
       </form>
     </section>

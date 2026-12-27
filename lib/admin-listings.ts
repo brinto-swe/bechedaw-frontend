@@ -3,6 +3,7 @@ import { request } from "./api-request"
 export const statuses = ["pending", "approved", "rejected"] as const
 export type ListingStatus = typeof statuses[number]
 export type Decision = { decision: "approve" } | { decision: "reject"; reason: string }
+type Moderation = Decision & { reviewerId: string; reviewedAt: string }
 
 export type AdminListing = {
   id: string
@@ -18,7 +19,8 @@ export type AdminListing = {
   description: string
   createdAt: string
   status: ListingStatus
-  moderation: (Decision & { reviewerId: string; reviewedAt: string }) | null
+  moderation: Moderation | null
+  moderationHistory?: Moderation[]
 }
 
 export type ListingsPage = {

@@ -123,6 +123,9 @@ export function BuyerOrders({ id, recent = false }: { id?: string; recent?: bool
           <Link className="inline-block font-medium text-primary underline" href={`/listings/${data.listingId}`}>View listing</Link>
           <OrderFulfillment key={data.id} order={data} role="buyer" onRefresh={reload} />
           <OrderReview key={data.id} order={data} onRefresh={setData} />
+          {data.status === "superseded" && (
+            <p role="status">This listing changed or was removed. This order is closed. If the item is available, place a new order.</p>
+          )}
           {data.status === "pending" && data.paymentStatus === "unpaid" && (
             data.checkoutState === "reconciliation" || data.checkoutState === "initializing" ? (
               <div className="space-y-3 border-t pt-4">

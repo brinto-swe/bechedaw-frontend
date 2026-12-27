@@ -26,7 +26,7 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
   const [failure, setFailure] = useState("")
   const [busy, setBusy] = useState(false)
   const submitting = useRef(false)
-  const history = data?.moderation
+  const history = [...(data?.moderationHistory ?? []), ...(data?.moderation ? [data.moderation] : [])]
 
   async function submit() {
     if (!action || submitting.current) return
@@ -77,15 +77,19 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
             Submitted: date.format(new Date(data.createdAt)),
             Status: <Status value={label(data.status)} />,
           }} />
-          {history && (
+          {history.length > 0 && (
             <section className="mt-4 rounded-xl bg-primary/5 p-4">
               <h3 className="font-semibold">Moderation history</h3>
-              <Details fields={{
-                Decision: label(data.status),
-                Reviewer: history.reviewerId,
-                Reviewed: date.format(new Date(history.reviewedAt)),
-                ...(history.decision === "reject" && { Reason: history.reason }),
-              }} />
+              {history.map((entry) => (
+                <div key={entry.reviewedAt} className="mt-2 border-t">
+                  <Details fields={{
+                    Decision: entry.decision === "approve" ? "Approved" : "Rejected",
+                    Reviewer: entry.reviewerId,
+                    Reviewed: date.format(new Date(entry.reviewedAt)),
+                    ...(entry.decision === "reject" && { Reason: entry.reason }),
+                  }} />
+                </div>
+              ))}
             </section>
           )}
           {data.status === "pending" && !message && (
