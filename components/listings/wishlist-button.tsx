@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { wishlistEntry } from "@/lib/buyer-wishlist"
+import { mutationError, success } from "@/lib/feedback"
 
 type Props = {
   listingId: string
@@ -15,7 +16,6 @@ type Props = {
 
 export function WishlistButton({ listingId, title, mode, onRemoved }: Props) {
   const [saved, setSaved] = useState<boolean | undefined>(mode === "detail" ? undefined : mode === "wishlist")
-  const [feedback, setFeedback] = useState("")
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -35,18 +35,17 @@ export function WishlistButton({ listingId, title, mode, onRemoved }: Props) {
     submitting.current = true
     setPending(true)
     setError("")
-    setFeedback("")
     try {
       const result = await wishlistEntry(listingId, saved ? "DELETE" : "PUT")
       setSaved(result.saved)
-      setFeedback(result.saved ? "Saved to wishlist." : "Removed from wishlist.")
+      success(result.saved ? "Saved to wishlist." : "Removed from wishlist.")
       if (!result.saved) onRemoved?.()
     } catch (cause) {
-      setError(cause instanceof ApiError && cause.status === 404
+      setError(mutationError(cause, cause instanceof ApiError && cause.status === 404
         ? "This listing is no longer available."
         : cause instanceof ApiError && cause.status === 403
           ? "Only buyers can change a wishlist."
-          : "Couldn’t update your wishlist. Try again.")
+          : "Couldn’t update your wishlist. Try again."))
     } finally {
       submitting.current = false
       setPending(false)
@@ -75,7 +74,6 @@ export function WishlistButton({ listingId, title, mode, onRemoved }: Props) {
           {mode === "browse" ? null : mode === "detail" && !pending ? (saved ? "Saved" : "Wishlist") : label}
         </Button>
       )}
-      <span className={mode === "detail" ? "block text-primary" : "sr-only"} role="status">{feedback}</span>
       {error && <p role="alert" className={mode === "browse"
         ? "absolute top-12 right-0 w-48 rounded-lg bg-white p-2 text-destructive shadow"
         : "mt-2 text-destructive"}>{error}</p>}

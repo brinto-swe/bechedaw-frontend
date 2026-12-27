@@ -1,9 +1,10 @@
+import { Reveal } from "@/components/ui/reveal"
 export const metadata = { title: "About us | Bechedaw" }
 
 export default function AboutPage() {
   return (
     <main className="bg-[#f8f7f4] py-14 md:py-20">
-      <article className="site-container max-w-3xl">
+      <Reveal as="article" className="site-container max-w-3xl">
         <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">The Bechedaw community</p>
         <h1 className="mt-3 text-3xl leading-tight font-bold tracking-tight md:text-4xl">
           Good things deserve another story.
@@ -19,7 +20,7 @@ export default function AboutPage() {
             object another chapter.
           </p>
         </div>
-      </article>
+      </Reveal>
     </main>
   )
 }

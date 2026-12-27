@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ListingImage } from "@/components/listings/listing-image"
 import { ApiError } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { deleteListing, listSellerListings, type ListingsPage, type SellerListing } from "@/lib/seller-listings"
 import { Dialog } from "../records"
 
@@ -56,16 +57,16 @@ export function MyListings() {
     setDeleteError("")
     try {
       await deleteListing(selected.id)
-      setNotice("Listing deleted.")
+      success("Listing deleted.")
       setSelected(undefined)
       setAttempt((value) => value + 1)
     } catch (cause) {
       if (cause instanceof ApiError && (cause.status === 409 || cause.status === 404)) {
         setSelected(undefined)
-        setNotice(cause.details?.message ?? "This listing can’t be deleted.")
+        setNotice(mutationError(cause, cause.details?.message ?? "This listing can’t be deleted."))
         setAttempt((value) => value + 1)
       } else {
-        setDeleteError("Couldn’t delete this listing. Please try again.")
+        setDeleteError(mutationError(cause, "Couldn’t delete this listing. Please try again."))
       }
     } finally {
       setDeleting(false)

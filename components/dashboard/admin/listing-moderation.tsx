@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import {
   listingsPath, moderateListing, setFeatured, statuses, type AdminListing, type Decision, type ListingsPage,
 } from "@/lib/admin-listings"
@@ -40,11 +41,11 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
     setMessage("")
     try {
       const result = await setFeatured(id, !data.isFeatured)
-      setMessage(result.isFeatured ? "Listing featured." : "Listing unfeatured.")
+      success(result.isFeatured ? "Listing featured." : "Listing unfeatured.")
       refresh()
       retry()
     } catch (cause) {
-      setFailure((cause instanceof ApiError && cause.details?.message) || "Couldn’t update the featured status. Please try again.")
+      setFailure(mutationError(cause, (cause instanceof ApiError && cause.details?.message) || "Couldn’t update the featured status. Please try again."))
       if (cause instanceof ApiError && (cause.status === 409 || cause.status === 404)) {
         refresh()
         retry()
@@ -67,15 +68,15 @@ function ListingDetails({ id, close, refresh }: { id: string; close: () => void;
     setFailure("")
     try {
       await moderateListing(id, action === "approve" ? { decision: action } : { decision: action, reason: trimmed })
-      setMessage(action === "approve" ? "Listing approved." : "Listing rejected.")
+      success(action === "approve" ? "Listing approved." : "Listing rejected.")
     } catch (cause) {
       if (!(cause instanceof ApiError && cause.status === 409)) {
-        setFailure(cause instanceof ApiError && cause.status === 403
+        setFailure(mutationError(cause, cause instanceof ApiError && cause.status === 403
           ? "You don’t have permission to review this listing."
-          : "Couldn’t save the decision. Please try again.")
+          : "Couldn’t save the decision. Please try again."))
         return
       }
-      setMessage("This listing was already reviewed. The latest decision is shown below.")
+      setMessage(mutationError(cause, "This listing was already reviewed. The latest decision is shown below."))
     } finally {
       submitting.current = false
       setBusy(false)

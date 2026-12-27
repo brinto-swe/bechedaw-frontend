@@ -74,7 +74,7 @@ function Conversation({ loginPath, close }: { loginPath: string; close: () => vo
 
   return (
     <>
-      <div ref={transcript} role="log" aria-label="Shopping conversation" tabIndex={history.length ? 0 : undefined}
+      <div ref={transcript} data-lenis-prevent role="log" aria-label="Shopping conversation" tabIndex={history.length ? 0 : undefined}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 wrap-anywhere focus-visible:outline-2 focus-visible:outline-ring">
         <p className="max-w-[90%] rounded-2xl bg-[#eff1ed] px-4 py-3 text-sm leading-5">
           Hi there! Looking for something special? Tell me what you need and I’ll help you find it.
@@ -164,7 +164,7 @@ export function ShoppingAssistant() {
       </Dialog.Trigger>
       <Dialog.Portal keepMounted>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/25 sm:bg-transparent" />
-        <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col overflow-hidden rounded-t-3xl border border-primary/20 bg-background shadow-2xl sm:right-6 sm:bottom-24 sm:left-auto sm:w-[23rem] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl">
+        <Dialog.Popup data-lenis-prevent className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col overflow-hidden rounded-t-3xl border border-primary/20 bg-background shadow-2xl motion-safe:data-starting-style:translate-y-2 motion-safe:transition-[opacity,translate] data-starting-style:opacity-0 data-ending-style:opacity-0 sm:right-6 sm:bottom-24 sm:left-auto sm:w-[23rem] sm:max-h-[calc(100dvh-7rem)] sm:rounded-2xl">
           <div className="flex items-center justify-between gap-2 bg-primary p-4 text-white">
             <div>
               <Dialog.Title className="text-base font-bold">Bechedaw Assistant</Dialog.Title>

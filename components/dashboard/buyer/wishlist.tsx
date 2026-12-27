@@ -13,7 +13,6 @@ export function Wishlist() {
   const [data, setData] = useState<WishlistPage>()
   const [error, setError] = useState("")
   const [attempt, setAttempt] = useState(0)
-  const [removed, setRemoved] = useState("")
 
   useEffect(() => {
     const controller = new AbortController()
@@ -37,15 +36,9 @@ export function Wishlist() {
     setAttempt((n) => n + 1)
   }
 
-  function goTo(next: number) {
-    setRemoved("")
-    setPage(next)
-  }
-
   const pages = data ? Math.ceil(data.total / data.limit) : 0
   return (
     <section aria-label="Saved listings" className="space-y-5">
-      <p role="status" className="text-sm text-primary wrap-anywhere">{removed}</p>
       {error ? (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert">{error}</p>
@@ -65,10 +58,7 @@ export function Wishlist() {
             {data.items.map((item) => {
               const title = item.availability === "available" ? item.title : `listing ${item.listingId}`
               const remove = (
-                <WishlistButton listingId={item.listingId} title={title} mode="wishlist" onRemoved={() => {
-                  setRemoved(`Removed ${title} from your wishlist.`)
-                  refresh()
-                }} />
+                <WishlistButton listingId={item.listingId} title={title} mode="wishlist" onRemoved={refresh} />
               )
               return (
                 <li key={item.listingId} className="min-w-0">
@@ -87,9 +77,9 @@ export function Wishlist() {
           </ul>
           {pages > 1 && (
             <nav aria-label="Wishlist pagination" className="flex flex-wrap items-center justify-between gap-2">
-              <Button variant="outline" className="h-11" disabled={page <= 1} onClick={() => goTo(page - 1)}>Previous</Button>
+              <Button variant="outline" className="h-11" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
               <span className="text-sm">Page {data.page} of {pages}</span>
-              <Button variant="outline" className="h-11" disabled={page >= pages} onClick={() => goTo(page + 1)}>Next</Button>
+              <Button variant="outline" className="h-11" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
             </nav>
           )}
         </>

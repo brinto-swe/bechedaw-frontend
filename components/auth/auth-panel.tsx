@@ -1,11 +1,13 @@
 "use client"
 
+import { Reveal } from "@/components/ui/reveal"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 import { getDashboard } from "@/lib/dashboard"
+import { beforeLoginRedirect, mutationError, showLoginNotice } from "@/lib/feedback"
 import { EmailForm } from "./email-form"
 import { GoogleLogin, signInWithGoogle } from "./google-login"
 
@@ -28,6 +30,10 @@ export function AuthPanel({ mode, callbackFailed, banned, returnPath }: AuthPane
     : ""
 
   const userId = session?.user.id
+  useEffect(() => {
+    if (!registering) showLoginNotice()
+  }, [registering])
+
   useEffect(() => {
     if (!userId) return
     let active = true
@@ -53,6 +59,10 @@ export function AuthPanel({ mode, callbackFailed, banned, returnPath }: AuthPane
         : await authClient.signIn.email({ email, password })
 
       if (result.error) {
+        if (registering && (result.error.status === 429 || result.error.status >= 500)) {
+          setEmailError(mutationError(result.error, "Couldn’t create your account. Please try again later."))
+          return
+        }
         setEmailError(result.error.code === "BANNED_USER"
           ? "Your account has been banned. Contact an administrator."
           : registering
@@ -61,12 +71,13 @@ export function AuthPanel({ mode, callbackFailed, banned, returnPath }: AuthPane
         return
       }
       if (registering) {
+        beforeLoginRedirect("signup")
         window.location.replace("/login")
         return
       }
       await refetch()
-    } catch {
-      setEmailError("Couldn’t reach Bechedaw. Check your connection and try again.")
+    } catch (cause) {
+      setEmailError(mutationError(cause, "Couldn’t reach Bechedaw. Check your connection and try again."))
     } finally {
       setPending(null)
     }
@@ -87,7 +98,7 @@ export function AuthPanel({ mode, callbackFailed, banned, returnPath }: AuthPane
 
   return (
     <main className="site-container py-10 md:py-16">
-      <section className="mx-auto max-w-md space-y-5 rounded-[22px] bg-primary/10 p-6 sm:p-10">
+      <Reveal className="mx-auto max-w-md space-y-5 rounded-[22px] bg-primary/10 p-6 sm:p-10">
         <h1 className="text-3xl font-semibold tracking-tight">
           {session ? "Your account" : registering ? "Create an account" : "Log in to Bechedaw"}
         </h1>
@@ -142,7 +153,7 @@ export function AuthPanel({ mode, callbackFailed, banned, returnPath }: AuthPane
             </p>
           </>
         )}
-      </section>
+      </Reveal>
     </main>
   )
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { Reveal } from "@/components/ui/reveal"
 import { ChevronDown, CircleUserRound, Heart, LayoutDashboard, LogOut, Menu, ShoppingBag } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -36,7 +37,7 @@ export function BuyerShell({ children }: { children: ReactNode }) {
           <Button ref={toggle} variant="ghost" className="h-11 w-full justify-start gap-3 lg:hidden"
             aria-expanded={open} aria-controls="buyer-links" onClick={() => setOpen(!open)}>
             <Menu aria-hidden="true" /> Buyer menu
-            <ChevronDown aria-hidden="true" className={open ? "ml-auto rotate-180" : "ml-auto"} />
+            <ChevronDown aria-hidden="true" className="ml-auto motion-safe:transition-transform group-aria-expanded/button:rotate-180" />
           </Button>
           <div id="buyer-links" className={open ? "block" : "hidden lg:block"}>
             <p className="px-3 py-2 text-sm font-semibold text-primary">Buyer dashboard</p>
@@ -55,10 +56,10 @@ export function BuyerShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </nav>
-        <main className="min-w-0 space-y-6">
+        <Reveal as="main" key={pathname} className="min-w-0 space-y-6">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{detail ? "Order details" : current?.title}</h1>
           {children}
-        </main>
+        </Reveal>
       </div>
     </div>
   )

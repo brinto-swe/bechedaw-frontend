@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { createCategory, listCategories, updateCategory, type Category } from "@/lib/admin-categories"
 import { ApiError } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { Dialog, fieldClass, panelClass, Status } from "../records"
 import { ImagePicker } from "../image-picker"
 import { CategoryImage } from "@/components/listings/category-image"
@@ -26,7 +27,6 @@ export function Categories() {
   const [removeImage, setRemoveImage] = useState(false)
   const [loadError, setLoadError] = useState("")
   const [saveError, setSaveError] = useState("")
-  const [notice, setNotice] = useState("")
   const [saving, setSaving] = useState(false)
   const inFlight = useRef(false)
 
@@ -54,19 +54,18 @@ export function Categories() {
     setSaveError("")
   }
 
-  async function save(action: () => Promise<Category>, success: string) {
+  async function save(action: () => Promise<Category>, result: string) {
     if (inFlight.current) return
     inFlight.current = true
     setSaving(true)
-    setNotice("")
     setSaveError("")
     try {
       const category = await action()
       close()
-      setNotice(`${category.name} ${success}.`)
+      success(`${category.name} ${result}.`)
       refresh()
     } catch (error) {
-      setSaveError(errorMessage(error, "Couldn’t save the category. Please try again."))
+      setSaveError(mutationError(error, errorMessage(error, "Couldn’t save the category. Please try again.")))
     } finally {
       inFlight.current = false
       setSaving(false)
@@ -110,7 +109,6 @@ export function Categories() {
           <Plus aria-hidden="true" /> Create category
         </Button>
       </div>
-      {notice && <p role="status" className="wrap-anywhere text-sm font-medium text-primary">{notice}</p>}
       {!draft && saveError && <p role="alert" className="text-sm text-red-800">{saveError}</p>}
       {loadError ? (
         <div className={`${panelClass} flex flex-wrap items-center gap-3`}>

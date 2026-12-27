@@ -1,5 +1,6 @@
 "use client"
 
+import { Reveal } from "@/components/ui/reveal"
 import { ArrowRight } from "lucide-react"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -30,7 +31,7 @@ export function HomeCategories({ showAll = false }: { showAll?: boolean }) {
   }, [attempt])
 
   return (
-    <section
+    <Reveal
       id="categories"
       aria-labelledby="categories-heading"
       className="scroll-mt-6 bg-[#eef3ee] py-12 md:py-20"
@@ -85,6 +86,6 @@ export function HomeCategories({ showAll = false }: { showAll?: boolean }) {
         </ul>
       )}
       </div>
-    </section>
+    </Reveal>
   )
 }

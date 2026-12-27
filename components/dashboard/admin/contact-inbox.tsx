@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { request } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { Details, Dialog, panelClass, RecordTable } from "../records"
 import { LoadState, useResource } from "./resource"
 
@@ -33,10 +34,11 @@ export function ContactInbox() {
     setFailure("")
     try {
       await request(`${path}/${selected.id}`, "PATCH", undefined, { resolved: !selected.resolved })
+      success(selected.resolved ? "Message reopened." : "Message resolved.")
       setSelected(undefined)
       retry()
-    } catch {
-      setFailure("Couldn’t update this message. Please try again.")
+    } catch (cause) {
+      setFailure(mutationError(cause, "Couldn’t update this message. Please try again."))
     } finally {
       setBusy(false)
     }

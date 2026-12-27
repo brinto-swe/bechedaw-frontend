@@ -3,6 +3,7 @@
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError, request } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { Details, Dialog, Filter, panelClass, RecordTable, Status } from "../records"
 import { LoadState, useResource } from "./resource"
 
@@ -44,17 +45,18 @@ function ReviewDetails({ id, close, refresh }: { id: string; close: () => void; 
     setFailure("")
     try {
       await request<Review>(`${url}/moderation`, "PATCH", undefined, { decision })
-      setNotice(decision === "approve" ? "Review approved." : "Review hidden.")
+      success(decision === "approve" ? "Review approved." : "Review hidden.")
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status : undefined
       if (status === 409) {
-        setNotice("This review changed. The latest status is shown below.")
+        setNotice(mutationError(cause, "This review changed. The latest status is shown below."))
       } else if (status === 404) {
+        mutationError(cause, "This review is no longer available.")
         refresh()
         retry()
         return
       } else {
-        setFailure(status === 403 ? "You don’t have permission to moderate reviews." : "Couldn’t save this decision. Try again.")
+        setFailure(mutationError(cause, status === 403 ? "You don’t have permission to moderate reviews." : "Couldn’t save this decision. Try again."))
         return
       }
     } finally {

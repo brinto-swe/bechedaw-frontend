@@ -1,5 +1,6 @@
 "use client"
 
+import { Reveal } from "@/components/ui/reveal"
 import { usePathname } from "next/navigation"
 import type { ReactNode } from "react"
 import { AdminNavigation, adminRoot, groups } from "./admin-navigation"
@@ -18,15 +19,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <aside className="lg:rounded-2xl lg:border lg:bg-white lg:p-3 lg:self-start">
           <AdminNavigation />
         </aside>
-        <main className="min-w-0 space-y-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{page?.title}</h1>
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              {live ? "Live" : "Demo"}
-            </span>
-          </div>
-          <DemoProvider>{children}</DemoProvider>
-        </main>
+        <DemoProvider>
+          <Reveal as="main" key={pathname} className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{page?.title}</h1>
+              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                {live ? "Live" : "Demo"}
+              </span>
+            </div>
+            {children}
+          </Reveal>
+        </DemoProvider>
       </div>
     </div>
   )

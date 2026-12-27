@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SiteNavbar } from "@/components/layout/site-navbar"
+import { AppExperience } from "@/components/layout/app-experience"
 import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'})
@@ -25,8 +26,10 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider forcedTheme="light" defaultTheme="light" enableSystem={false}>
-          <SiteNavbar />
-          {children}
+          <AppExperience>
+            <SiteNavbar />
+            {children}
+          </AppExperience>
         </ThemeProvider>
       </body>
     </html>

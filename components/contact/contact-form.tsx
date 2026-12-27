@@ -3,6 +3,7 @@
 import { ArrowRight, CircleCheck } from "lucide-react"
 import { useRef, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
+import { mutationError, success } from "@/lib/feedback"
 
 const field = "w-full min-w-0 rounded-xl border bg-white px-3 py-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-ring"
 const label = "grid min-w-0 gap-2 text-sm font-semibold"
@@ -32,12 +33,15 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       })
-      if (response.status === 429) setError("Please wait a minute before sending another message.")
+      if (response.status === 429) setError(mutationError(null, "Please wait a minute before sending another message."))
       else if (response.status === 400) setError("Check your name, email, subject and message.")
       else if (!response.ok || !(await response.json()).received) throw new Error()
-      else setSent(true)
-    } catch {
-      setError("Couldn’t send your message. Please try again.")
+      else {
+        setSent(true)
+        success("Message received.")
+      }
+    } catch (cause) {
+      setError(mutationError(cause, "Couldn’t send your message. Please try again."))
     } finally {
       sending.current = false
       setPending(false)

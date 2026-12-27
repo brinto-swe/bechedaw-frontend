@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError, request } from "@/lib/api-request"
 import { authClient } from "@/lib/auth-client"
+import { mutationError, success } from "@/lib/feedback"
 import { ImagePicker } from "./image-picker"
 import { Details, fieldClass, panelClass } from "./records"
 
@@ -65,10 +66,10 @@ export function AccountProfile() {
       const saved = await request<Profile>(path, "PATCH", undefined, data)
       setProfile(saved)
       setImage(undefined)
-      setNotice("Profile saved.")
+      success("Profile saved.")
       void refetch().catch(() => setNotice("Profile saved. Refresh to update the account menu."))
     } catch (cause) {
-      setError((cause instanceof ApiError && cause.details?.message) || "Couldn’t save your profile. Please try again.")
+      setError(mutationError(cause, (cause instanceof ApiError && cause.details?.message) || "Couldn’t save your profile. Please try again."))
     } finally {
       submitting.current = false
       setSaving(false)

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
 import { createListing, updateListing, type SellerListing } from "@/lib/seller-listings"
 import { ListingImage } from "@/components/listings/listing-image"
@@ -69,24 +70,25 @@ export function CreateListing({ listing }: { listing?: SellerListing }) {
     try {
       if (listing) await updateListing(listing.id, input)
       else await createListing(input, image)
+      success(listing ? "Listing updated." : "Listing submitted for review.")
       form.reset()
       setImage(undefined)
       router.push("/dashboard/seller/listings")
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) {
-        setError(cause.details?.message ?? "This listing can’t be changed right now.")
+        setError(mutationError(cause, cause.details?.message ?? "This listing can’t be changed right now."))
       } else if (cause instanceof ApiError && cause.status === 404) {
-        setError("This listing is no longer available.")
+        setError(mutationError(cause, "This listing is no longer available."))
       } else if (cause instanceof ApiError && cause.status === 403) {
-        setError("Your account doesn’t have permission to manage listings.")
+        setError(mutationError(cause, "Your account doesn’t have permission to manage listings."))
       } else if (cause instanceof ApiError && cause.status === 413) {
         setError(imageSizeError)
       } else if (cause instanceof ApiError && cause.status === 502) {
-        setError("Couldn’t upload the image. Please try again.")
+        setError(mutationError(cause, "Couldn’t upload the image. Please try again."))
       } else if (cause instanceof ApiError && cause.status === 400) {
         setError("Check your listing details and select an active category.")
       } else {
-        setError("Couldn’t submit your listing. Please try again.")
+        setError(mutationError(cause, "Couldn’t save your listing. Please try again."))
       }
     } finally {
       setSaving(false)

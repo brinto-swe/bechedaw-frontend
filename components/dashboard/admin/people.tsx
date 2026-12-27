@@ -21,7 +21,6 @@ export function People({ sellers = false }: { sellers?: boolean }) {
   const [search, setSearch] = useState("")
   const [role, setRole] = useState("")
   const [status, setStatus] = useState("")
-  const [notice, setNotice] = useState("")
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<string>()
   const path = userListPath(search, sellers ? "seller" : role.toLowerCase(), status.toLowerCase(), page, pageSize)
@@ -57,7 +56,6 @@ export function People({ sellers = false }: { sellers?: boolean }) {
         )}
       </div>
 
-      {notice && <p role="status" className="text-sm font-medium text-primary wrap-anywhere">{notice}</p>}
       {!data || !rows ? (
         <div className={panelClass}><LoadState error={error} retry={retry} /></div>
       ) : rows.length === 0 ? (
@@ -71,7 +69,7 @@ export function People({ sellers = false }: { sellers?: boolean }) {
         <RecordTable
           rows={rows}
           title={(row) => row.name}
-          onSelect={(row) => { setNotice(""); setSelected(row.id) }}
+          onSelect={(row) => setSelected(row.id)}
           actionLabel="Manage"
           columns={[
             { label: "Name", value: (row) => row.self ? `${row.name} (you)` : row.name },
@@ -93,9 +91,8 @@ export function People({ sellers = false }: { sellers?: boolean }) {
           </Button>
         </nav>
       )}
-      {selected && <UserDetails id={selected} close={() => setSelected(undefined)} onSaved={(message) => {
+      {selected && <UserDetails id={selected} close={() => setSelected(undefined)} onSaved={() => {
         setSelected(undefined)
-        setNotice(message)
         retry()
       }} />}
     </section>

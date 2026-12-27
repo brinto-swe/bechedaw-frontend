@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal"
 import { PackageCheck, ShieldCheck, Search, UserPlus } from "lucide-react"
 
 const steps = [
@@ -25,7 +26,7 @@ const steps = [
 
 export function HomeHowItWorks() {
   return (
-    <section
+    <Reveal
       aria-labelledby="how-it-works-heading"
       className="site-container py-12 text-center md:py-20"
     >
@@ -46,6 +47,6 @@ export function HomeHowItWorks() {
           </li>
         ))}
       </ol>
-    </section>
+    </Reveal>
   )
 }

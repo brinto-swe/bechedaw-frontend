@@ -48,12 +48,13 @@ export function Dialog({ title, close, children, busy = false }: {
   return (
     <dialog
       ref={dialog}
+      data-lenis-prevent
       aria-labelledby="detail-heading"
       onCancel={(event) => {
         if (busy) event.preventDefault()
         else close()
       }}
-      className="m-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-5 text-foreground shadow-xl backdrop:bg-black/35 sm:p-7"
+      className="m-auto max-h-[88dvh] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-5 text-foreground shadow-xl backdrop:bg-black/35 sm:p-7 motion-safe:open:animate-in motion-safe:open:fade-in motion-safe:open:zoom-in-95 motion-safe:duration-150"
     >
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 id="detail-heading" className="wrap-anywhere text-xl font-semibold tracking-tight">{title}</h2>
@@ -176,7 +177,7 @@ export function RecordTable<T extends { id: string; status: string | null }>({
           </thead>
           <tbody className="divide-y">
             {rows.map((row) => (
-              <tr key={row.id} className="*:px-3 *:py-4">
+              <tr key={row.id} className="transition-colors hover:bg-primary/5 focus-within:bg-primary/5 *:px-3 *:py-4">
                 {columns.map(({ label, value }, index) => index === 0
                   ? <th key={label} scope="row" className="font-semibold">{value(row)}</th>
                   : <td key={label}>{value(row)}</td>)}

@@ -1,5 +1,6 @@
 "use client"
 
+import { Reveal } from "@/components/ui/reveal"
 import { Star } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -29,7 +30,7 @@ export function HomeReviews() {
   }, [attempt])
 
   return (
-    <section aria-labelledby="buyer-reviews" className="site-container py-10 md:py-16 lg:py-20">
+    <Reveal aria-labelledby="buyer-reviews" className="site-container py-10 md:py-16 lg:py-20">
       <h2 id="buyer-reviews"
         className="mb-6 flex items-center gap-5 text-2xl font-semibold tracking-tight after:h-px after:flex-1 after:bg-border">
         {reviews?.some((review) => review.sample) ? "Sample reviews" : "Buyer reviews"}
@@ -67,6 +68,6 @@ export function HomeReviews() {
           ))}
         </ul>
       )}
-    </section>
+    </Reveal>
   )
 }

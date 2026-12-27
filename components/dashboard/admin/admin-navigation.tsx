@@ -74,7 +74,7 @@ export function AdminNavigation() {
         onClick={() => setOpen(!open)}
       >
         <Menu aria-hidden="true" /> Admin menu
-        <ChevronDown aria-hidden="true" className={open ? "ml-auto rotate-180" : "ml-auto"} />
+        <ChevronDown aria-hidden="true" className="ml-auto motion-safe:transition-transform group-aria-expanded/button:rotate-180" />
       </Button>
       <div id="admin-links" className={open ? "block" : "hidden lg:block"}>
         {groups.map(({ name, links }) => (

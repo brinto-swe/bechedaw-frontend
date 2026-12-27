@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal"
 import { ArrowDown, MapPin } from "lucide-react"
 import Image from "next/image"
 
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/button"
 
 export function HomeHero() {
   return (
-    <section className="site-container relative isolate mt-5 overflow-hidden rounded-[22px] bg-(--hero-surface) [--hero-surface:#dfede5] sm:mt-6">
+    <Reveal className="site-container relative isolate mt-5 overflow-hidden rounded-[22px] bg-(--hero-surface) [--hero-surface:#dfede5] sm:mt-6">
       <div className="px-6 py-9 sm:px-10 md:py-14 lg:px-16 lg:py-24">
         <div className="md:w-1/2">
           <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary uppercase">
@@ -43,6 +44,6 @@ export function HomeHero() {
           className="object-cover [mask-image:linear-gradient(to_bottom,transparent,black_20%)] md:[mask-image:linear-gradient(to_right,transparent,black_75%)]"
         />
       </div>
-    </section>
+    </Reveal>
   )
 }

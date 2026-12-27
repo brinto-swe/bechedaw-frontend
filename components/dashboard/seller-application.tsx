@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { fieldClass } from "./records"
+import { mutationError, success } from "@/lib/feedback"
 import { getApplication, submitApplication, type ApplicationStatus } from "@/lib/seller-applications"
 
 export function SellerApplication() {
@@ -41,8 +42,9 @@ export function SellerApplication() {
     try {
       const saved = await submitApplication(data)
       setApplication({ ...saved, eligible: false })
+      if (saved.status === "pending") success("Seller application submitted.")
     } catch (cause) {
-      setError((cause instanceof ApiError && cause.details?.message) || "Couldn’t submit your application. Please try again.")
+      setError(mutationError(cause, (cause instanceof ApiError && cause.details?.message) || "Couldn’t submit your application. Please try again."))
     } finally {
       setSubmitting(false)
     }

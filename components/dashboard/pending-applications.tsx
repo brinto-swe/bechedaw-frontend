@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { Details, Dialog } from "./records"
 import {
   decideApplication,
@@ -43,13 +44,15 @@ function ApplicationDetails({ application, close, finished }: {
         await downloadDocument(application.id)
       } else {
         await decideApplication(application.id, action, reason.trim())
-        finished(`Application ${action === "approve" ? "approved" : "rejected"} for ${application.name}.`)
+        success(action === "approve" ? "Seller application approved." : "Seller application rejected.")
+        finished("")
       }
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) {
-        finished("This application could no longer be decided. The list has been refreshed.")
+        finished(mutationError(cause, "This application could no longer be decided. The list has been refreshed."))
       } else {
-        setError((cause instanceof ApiError && cause.details?.message) || "Couldn’t complete the request. Please try again.")
+        const message = (cause instanceof ApiError && cause.details?.message) || "Couldn’t complete the request. Please try again."
+        setError(action === "download" ? message : mutationError(cause, message))
       }
     } finally {
       busy.current = false

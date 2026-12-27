@@ -7,6 +7,7 @@ import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { ordersRoot, placeOrder } from "@/lib/buyer-orders"
+import { mutationError, success } from "@/lib/feedback"
 
 export function PlaceOrder({ listingId, signedIn }: { listingId: string; signedIn: boolean }) {
   const router = useRouter()
@@ -22,14 +23,15 @@ export function PlaceOrder({ listingId, signedIn }: { listingId: string; signedI
     setError("")
     try {
       const order = await placeOrder(listingId, loginPath)
+      success("Order ready for checkout.")
       router.push(`${ordersRoot}/${encodeURIComponent(order.id)}`)
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) return
-      setError(cause instanceof ApiError && cause.status === 404
+      setError(mutationError(cause, cause instanceof ApiError && cause.status === 404
         ? "This listing is no longer available."
         : cause instanceof ApiError && cause.status === 403
           ? "You can’t order this listing. Check your buyer access and make sure it isn’t your own."
-          : "Couldn’t place your order. Please try again.")
+          : "Couldn’t place your order. Please try again."))
       submitting.current = false
       setPending(false)
     }

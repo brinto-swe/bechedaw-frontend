@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ApiError, request } from "@/lib/api-request"
 import { fulfillmentLabel, type Fulfillment } from "@/lib/order-fulfillment"
 import { Details, Status } from "./records"
+import { mutationError, success } from "@/lib/feedback"
 
 const date = new Intl.DateTimeFormat("en-BD", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka",
@@ -32,12 +33,14 @@ export function OrderFulfillment({ order, role, onRefresh }: {
     setError("")
     try {
       await request(`/api/${role}/orders/${encodeURIComponent(order.id)}/${action}`, "PATCH")
+      success(shipping ? "Order marked shipped." : "Delivery confirmed.")
       onRefresh()
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) {
+        mutationError(cause, cause.details?.message ?? "The order changed. Check its current status.")
         onRefresh()
       } else {
-        setError("Couldn’t update fulfillment. Please try again.")
+        setError(mutationError(cause, "Couldn’t update fulfillment. Please try again."))
       }
     } finally {
       submitting.current = false

@@ -4,6 +4,8 @@ import { useRef, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { sandboxCheckoutUrl, startCheckout, type BuyerOrder } from "@/lib/buyer-orders"
+import { mutationError } from "@/lib/feedback"
+import { rememberCheckout } from "./checkout-feedback"
 
 const fields = [
   { name: "name", label: "Full name", autoComplete: "name" },
@@ -66,10 +68,11 @@ export function CheckoutForm({ order }: { order: BuyerOrder }) {
       const result = await startCheckout(order.id, customer)
       const url = sandboxCheckoutUrl(result.checkoutUrl)
       if (url) {
+        rememberCheckout(order.id)
         window.location.assign(url)
         return
       }
-      setMessage("The checkout link is unsafe or invalid. Check your order before trying again.")
+      setMessage(mutationError(null, "The checkout link is invalid. Check your order before trying again."))
     } catch (error) {
       const api = error instanceof ApiError ? error : undefined
       const details = api?.details
@@ -84,10 +87,11 @@ export function CheckoutForm({ order }: { order: BuyerOrder }) {
       } else if (api?.status === 401) {
         setMessage("Sign in again to continue checkout.")
       } else if (api?.status === 403 || api?.status === 404) {
-        setMessage("This order is unavailable to your account.")
+        setMessage(mutationError(error, "This order is unavailable to your account."))
       } else {
         const code = details?.code ?? (api?.status === 503 ? "disabled" : "")
-        setMessage(messages[code] ?? "Couldn’t confirm checkout. Check your order before trying again.")
+        const message = messages[code] ?? "Couldn’t confirm checkout. Check your order before trying again."
+        setMessage(code === "reconciliation" || code === "initializing" ? message : mutationError(error, message))
       }
     }
     submitting.current = false

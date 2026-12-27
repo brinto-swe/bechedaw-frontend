@@ -4,6 +4,7 @@ import { Star } from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { getOrder, submitReview, withdrawReviewConsent, type BuyerOrderDetail } from "@/lib/buyer-orders"
 
 export function OrderReview({ order, onRefresh }: {
@@ -25,12 +26,13 @@ export function OrderReview({ order, onRefresh }: {
     setError("")
     try {
       const review = await withdrawReviewConsent(order.id)
+      success("Public review consent withdrawn.")
       onRefresh({ ...order, review })
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status : undefined
       if (status === 401) setError("Redirecting to login…")
-      else if (status === 403) setError("You don’t have permission to change this review.")
-      else setError("Couldn’t withdraw consent. Please try again.")
+      else if (status === 403) setError(mutationError(cause, "You don’t have permission to change this review."))
+      else setError(mutationError(cause, "Couldn’t withdraw consent. Please try again."))
     } finally {
       setPending(false)
     }
@@ -69,10 +71,15 @@ export function OrderReview({ order, onRefresh }: {
     let refreshing = refreshOnly
     try {
       if (!refreshing) {
-        await submitReview(order.id, rating, comment, publicConsent).catch((cause) => {
+        try {
+          await submitReview(order.id, rating, comment, publicConsent)
+          if (controller.signal.aborted) return
+          success("Review submitted.")
+        } catch (cause) {
           if (!(cause instanceof ApiError && cause.status === 409)) throw cause
-        })
-        if (controller.signal.aborted) return
+          if (controller.signal.aborted) return
+          mutationError(cause, "This order’s review status changed. Checking the latest details.")
+        }
         refreshing = true
         setRefreshOnly(true)
       }
@@ -87,10 +94,10 @@ export function OrderReview({ order, onRefresh }: {
       if (controller.signal.aborted) return
       const status = cause instanceof ApiError ? cause.status : undefined
       if (status === 401) setError("Redirecting to login…")
-      else if (status === 403) setError("You don’t have permission to review this order.")
-      else if (status === 404) setError("Order not found.")
+      else if (status === 403) setError(mutationError(cause, "You don’t have permission to review this order."))
+      else if (status === 404) setError(mutationError(cause, "Order not found."))
       else if (status === 400) setError("Choose 1–5 stars and use at most 500 characters.")
-      else setError(refreshing ? "Couldn’t refresh your review. Try again." : "Couldn’t submit your review. Try again.")
+      else setError(refreshing ? "Couldn’t refresh your review. Try again." : mutationError(cause, "Couldn’t submit your review. Try again."))
     } finally {
       submission.current = null
       setPending(false)

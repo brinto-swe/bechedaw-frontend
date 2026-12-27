@@ -60,7 +60,7 @@ export function AccountMenu({ name, image }: { name: string; image?: string | nu
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={10} className="z-50">
-          <Menu.Popup className="w-60 max-w-[calc(100vw-2rem)] rounded-2xl border bg-background p-2 shadow-xl outline-none">
+          <Menu.Popup data-lenis-prevent className="w-60 max-w-[calc(100vw-2rem)] rounded-2xl border bg-background p-2 shadow-xl outline-none motion-safe:transition-opacity data-starting-style:opacity-0 data-ending-style:opacity-0">
             <p className="truncate px-4 py-2 text-sm font-semibold text-muted-foreground">{name}</p>
             {links.map(({ label, href }) => (
               <Menu.LinkItem key={href} render={<Link href={href} />} closeOnClick className={item}>

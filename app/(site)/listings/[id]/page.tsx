@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal"
 import { ArrowLeft, MapPin, Package, Star } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -40,7 +41,7 @@ export default async function ListingPage({ params, searchParams }: {
             <a href={`/listings/${encodeURIComponent(id)}`} className="font-medium text-primary underline">Retry</a>
           </div>
         ) : (
-          <article className="grid items-start gap-7 md:grid-cols-2 md:gap-10">
+          <Reveal as="article" className="grid items-start gap-7 md:grid-cols-2 md:gap-10">
             <div className="overflow-hidden rounded-[1.25rem]">
               <ListingImage src={listing.imageUrl} alt={listing.title} shape="square">
                 <Package aria-hidden="true" className="size-16" strokeWidth={1.5} />
@@ -89,7 +90,7 @@ export default async function ListingPage({ params, searchParams }: {
                 </div>
               ) : null}
             </div>
-          </article>
+          </Reveal>
         )}
       </div>
     </main>

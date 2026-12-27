@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal"
 import { ArrowRight, BadgeCheck, CircleCheck, HeartHandshake, Wallet } from "lucide-react"
 import Link from "next/link"
 
@@ -26,7 +27,7 @@ const goals = [
 
 export function HomeCommunity() {
   return (
-    <section
+    <Reveal
       id="about"
       aria-labelledby="community-heading"
       className="bg-[#e7f1eb] py-12 md:py-16"
@@ -55,6 +56,6 @@ export function HomeCommunity() {
           ))}
         </ul>
       </div>
-    </section>
+    </Reveal>
   )
 }

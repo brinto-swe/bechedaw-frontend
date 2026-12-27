@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal"
 import Link from "next/link"
 
 export const metadata = { title: "Terms | Bechedaw" }
@@ -5,7 +6,7 @@ export const metadata = { title: "Terms | Bechedaw" }
 export default function TermsPage() {
   return (
     <main className="bg-[#f8f7f4] py-14 md:py-20">
-      <article className="site-container max-w-3xl">
+      <Reveal as="article" className="site-container max-w-3xl">
         <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">Bechedaw project demo</p>
         <h1 className="mt-3 text-3xl leading-tight font-bold tracking-tight md:text-4xl">Terms of use</h1>
         <div className="mt-6 space-y-6 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
@@ -48,7 +49,7 @@ export default function TermsPage() {
             </p>
           </section>
         </div>
-      </article>
+      </Reveal>
     </main>
   )
 }

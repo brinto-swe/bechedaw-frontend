@@ -10,6 +10,7 @@ import { Details, Status } from "../records"
 import { OrderFulfillment } from "../order-fulfillment"
 import { fulfillmentLabel } from "@/lib/order-fulfillment"
 import { CheckoutForm } from "./checkout-form"
+import { reportCheckout } from "./checkout-feedback"
 import { OrderReview } from "./order-review"
 
 const date = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
@@ -53,7 +54,9 @@ export function BuyerOrders({ id, recent = false }: { id?: string; recent?: bool
     setError(undefined)
     const result = id ? getOrder(id, controller.signal) : getOrders(page, controller.signal, recent ? 3 : 10)
     result.then((value) => {
-      if (!controller.signal.aborted) setData(value)
+      if (controller.signal.aborted) return
+      if ("listingTitle" in value) reportCheckout(value)
+      setData(value)
     }).catch((cause) => {
       if (!controller.signal.aborted) setError(cause instanceof ApiError ? cause.status : 0)
     })

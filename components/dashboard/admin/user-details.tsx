@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { deleteUser, updateUser, usersPath, type AdminUserDetail, type UserChanges } from "@/lib/admin-users"
 import { ApiError } from "@/lib/api-request"
+import { mutationError, success } from "@/lib/feedback"
 import { Details, Dialog, fieldClass, Status } from "../records"
 import { LoadState, useResource } from "./resource"
 
@@ -15,7 +16,7 @@ type Action = { label: string; explanation: string; changes: UserChanges | null 
 export function UserDetails({ id, close, onSaved }: {
   id: string
   close: () => void
-  onSaved: (message: string) => void
+  onSaved: () => void
 }) {
   const { data: user, error, retry, errorStatus } = useResource<AdminUserDetail>(
     `${usersPath}/${encodeURIComponent(id)}`, 0, "user details",
@@ -41,10 +42,11 @@ export function UserDetails({ id, close, onSaved }: {
     try {
       if (changes) await updateUser(id, changes)
       else await deleteUser(id)
-      onSaved(message)
+      success(message)
+      onSaved()
     } catch (cause) {
-      setFailure(cause instanceof ApiError && cause.details?.message
-        ? cause.details.message : "Couldn’t save this change. Please try again.")
+      setFailure(mutationError(cause, cause instanceof ApiError && cause.details?.message
+        ? cause.details.message : "Couldn’t save this change. Please try again."))
     } finally {
       submitting.current = false
       setBusy(false)
