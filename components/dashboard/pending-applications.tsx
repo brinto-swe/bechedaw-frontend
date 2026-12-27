@@ -1,11 +1,14 @@
 "use client"
 
-import { Check, Inbox } from "lucide-react"
+import { Inbox } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { ApiError } from "@/lib/api-request"
+import { Details, Dialog } from "./records"
 import {
-  approveApplication,
+  decideApplication,
+  downloadDocument,
   listPendingApplications,
   type PendingApplication,
 } from "@/lib/seller-applications"
@@ -15,10 +18,95 @@ const dateFormat = new Intl.DateTimeFormat("en-BD", {
   timeZone: "Asia/Dhaka",
 })
 
+function ApplicationDetails({ application, close, finished }: {
+  application: PendingApplication
+  close: () => void
+  finished: (notice: string) => void
+}) {
+  const [rejecting, setRejecting] = useState(false)
+  const [reason, setReason] = useState("")
+  const [pending, setPending] = useState<"download" | "approve" | "reject">()
+  const [error, setError] = useState("")
+  const busy = useRef(false)
+
+  async function run(action: "download" | "approve" | "reject") {
+    if (busy.current) return
+    if (action === "reject" && !reason.trim()) {
+      setError("Enter a rejection reason.")
+      return
+    }
+    busy.current = true
+    setPending(action)
+    setError("")
+    try {
+      if (action === "download") {
+        await downloadDocument(application.id)
+      } else {
+        await decideApplication(application.id, action, reason.trim())
+        finished(`Application ${action === "approve" ? "approved" : "rejected"} for ${application.name}.`)
+      }
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 409) {
+        finished("This application could no longer be decided. The list has been refreshed.")
+      } else {
+        setError((cause instanceof ApiError && cause.details?.message) || "Couldn’t complete the request. Please try again.")
+      }
+    } finally {
+      busy.current = false
+      setPending(undefined)
+    }
+  }
+
+  return (
+    <Dialog title="Seller application" close={close} busy={!!pending}>
+      <Details fields={{
+        Applicant: application.name,
+        Email: application.email,
+        Submitted: dateFormat.format(new Date(application.submittedAt)),
+        "Business name": application.businessName ?? "Not provided",
+        Description: <span className="whitespace-pre-wrap wrap-anywhere">{application.description ?? "Not provided"}</span>,
+        Document: application.documentType ? (
+          <Button className="h-auto max-w-full whitespace-normal py-2" variant="outline" disabled={!!pending} onClick={() => run("download")}>
+            {pending === "download" ? "Downloading…" : "Download document"}
+          </Button>
+        ) : "Not provided",
+      }} />
+      {rejecting ? (
+        <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); void run("reject") }}>
+          <label className="grid gap-2 text-sm font-medium">
+            Rejection reason
+            <textarea className="rounded-xl border p-3" required maxLength={500} rows={3}
+              value={reason} onChange={(event) => setReason(event.target.value)} disabled={!!pending} />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="destructive" disabled={!!pending || !reason.trim()}>
+              {pending === "reject" ? "Rejecting…" : "Confirm rejection"}
+            </Button>
+            <Button type="button" variant="outline" disabled={!!pending} onClick={() => {
+              setRejecting(false)
+              setError("")
+            }}>Cancel</Button>
+          </div>
+        </form>
+      ) : (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button disabled={!!pending} onClick={() => run("approve")}>
+            {pending === "approve" ? "Approving…" : "Approve"}
+          </Button>
+          <Button variant="outline" disabled={!!pending} onClick={() => {
+            setError("")
+            setRejecting(true)
+          }}>Reject</Button>
+        </div>
+      )}
+      {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
+    </Dialog>
+  )
+}
+
 export function PendingApplications() {
   const [applications, setApplications] = useState<PendingApplication[]>()
-  const [approving, setApproving] = useState<string>()
-  const approvalPending = useRef(false)
+  const [selected, setSelected] = useState<PendingApplication>()
   const [revision, setRevision] = useState(0)
   const [notice, setNotice] = useState("")
   const [error, setError] = useState("")
@@ -41,35 +129,15 @@ export function PendingApplications() {
     setRevision((current) => current + 1)
   }
 
-  async function approve(application: PendingApplication) {
-    if (approvalPending.current) return
-    approvalPending.current = true
-    setApproving(application.id)
-    setNotice("")
-    setError("")
-    try {
-      await approveApplication(application.id)
-      setNotice(`Approved ${application.name}’s seller application.`)
-      refresh()
-    } catch {
-      setError("Couldn’t confirm approval. Refresh the list to check the application’s status.")
-    } finally {
-      approvalPending.current = false
-      setApproving(undefined)
-    }
-  }
-
-  function approvalButton(application: PendingApplication) {
-    const pending = approving === application.id
+  function detailsButton(application: PendingApplication) {
     return (
       <Button
         className="h-11 w-full px-4 md:w-auto"
-        disabled={!!approving || !!error}
-        onClick={() => approve(application)}
-        aria-label={`${pending ? "Approving" : "Approve"} ${application.name}’s application`}
+        variant="outline"
+        onClick={() => setSelected(application)}
+        aria-label={`Review ${application.name}’s application`}
       >
-        <Check aria-hidden="true" />
-        {pending ? "Approving…" : "Approve"}
+        Details
       </Button>
     )
   }
@@ -118,7 +186,7 @@ export function PendingApplications() {
                     <th scope="row" className="wrap-anywhere font-semibold">{application.name}</th>
                     <td className="wrap-anywhere text-muted-foreground">{application.email}</td>
                     <td className="text-muted-foreground">{dateFormat.format(new Date(application.submittedAt))}</td>
-                    <td className="text-right">{approvalButton(application)}</td>
+                    <td className="text-right">{detailsButton(application)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -134,11 +202,18 @@ export function PendingApplications() {
                 <p className="text-sm text-muted-foreground">
                   Submitted {dateFormat.format(new Date(application.submittedAt))}
                 </p>
-                {approvalButton(application)}
+                {detailsButton(application)}
               </li>
             ))}
           </ul>
         </>
+      )}
+      {selected && (
+        <ApplicationDetails application={selected} close={() => setSelected(undefined)} finished={(message) => {
+          setSelected(undefined)
+          setNotice(message)
+          refresh()
+        }} />
       )}
     </section>
   )

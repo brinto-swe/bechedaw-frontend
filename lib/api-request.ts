@@ -4,13 +4,13 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(
+export async function requestResponse(
   path: string,
   method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
   signal?: AbortSignal,
   body?: object,
   loginPath = "/login",
-): Promise<T> {
+): Promise<Response> {
   const url = new URL(path, process.env.NEXT_PUBLIC_AUTH_BASE_URL)
   const response = await fetch(url, {
     method,
@@ -28,5 +28,9 @@ export async function request<T>(
     const details = await response.json().catch(() => undefined)
     throw new ApiError(response.status, details)
   }
-  return response.json()
+  return response
+}
+
+export async function request<T>(...args: Parameters<typeof requestResponse>): Promise<T> {
+  return (await requestResponse(...args)).json()
 }
