@@ -14,7 +14,8 @@ import { exploreLinks } from "./site-navigation"
 const links = [
   { href: "/", label: "Home" },
   ...exploreLinks,
-  { href: "/#about", label: "About us" },
+  { href: "/about", label: "About us" },
+  { href: "/contact", label: "Contact" },
 ]
 
 function ListingSearch({ close }: { close: () => void }) {
@@ -55,10 +56,10 @@ export function SiteNavbar() {
     <header className="border-b bg-background">
       <div className="bg-primary/10 px-4 py-2 text-center text-xs font-medium text-primary sm:text-sm">
         Give everyday items a second life.{" "}
-        <Link href="/#about" className="underline underline-offset-4" onClick={close}>About Bechedaw</Link>
+        <Link href="/about" className="underline underline-offset-4" onClick={close}>Discover our story →</Link>
       </div>
       <nav aria-label="Main"
-        className="site-container grid grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-3 py-3 lg:grid-cols-[auto_1fr_minmax(12rem,17rem)_auto] lg:gap-x-5 lg:py-5"
+        className="site-container grid grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-3 py-3 lg:grid-cols-[auto_1fr_minmax(9rem,12rem)_auto] lg:py-5 xl:grid-cols-[auto_1fr_minmax(12rem,17rem)_auto] xl:gap-x-5"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) close()
         }}
@@ -70,7 +71,7 @@ export function SiteNavbar() {
         }}
       >
         <Link href="/" onClick={close}
-          className="flex w-fit items-center gap-2 rounded-md text-xl font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 lg:text-2xl">
+          className="flex w-fit items-center gap-2 rounded-md text-xl font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 xl:text-2xl">
           <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
             <ShoppingBag className="size-5" aria-hidden="true" />
           </span>
@@ -84,13 +85,13 @@ export function SiteNavbar() {
           {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </Button>
         <ul id="site-navigation-links" className={cn(
-          "col-span-full row-start-3 border-t pt-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex lg:justify-center lg:gap-1 lg:border-0 lg:pt-0 xl:gap-5",
+          "col-span-full row-start-3 border-t pt-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex lg:justify-center lg:border-0 lg:pt-0 xl:gap-3",
           !isOpen && "hidden"
         )}>
           {links.map(({ href, label }) => (
             <li key={href}>
               <Link href={href} aria-current={pathname === href ? "page" : undefined}
-                className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold hover:text-primary focus-visible:outline-2 aria-[current=page]:text-primary xl:text-base"
+                className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold whitespace-nowrap hover:text-primary focus-visible:outline-2 aria-[current=page]:text-primary"
                 onClick={close}>
                 {label}
               </Link>

@@ -11,13 +11,14 @@ type ListingImageProps = {
   shape?: "square" | "card"
 }
 
-function deliveryUrl(src?: string) {
+export function deliveryUrl(src?: string, folder: "listings" | "categories" = "listings") {
   if (!src) return
   const url = URL.parse(src)
   if (!url || url.origin !== "https://res.cloudinary.com" || url.username || url.password) return
   const account = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
   if (account && !url.pathname.startsWith(`/${account}/`)) return
-  if (!/^\/[\w-]+\/image\/upload\/(?:v\d+\/)?bechedaw\/listings\/[\w-]+\.(?:jpe?g|png|webp)$/i.test(url.pathname)) return
+  const path = url.pathname.match(/^\/[\w-]+\/image\/upload\/(?:v\d+\/)?bechedaw\/(listings|categories)\/[\w-]+\.(?:jpe?g|png|webp)$/i)
+  if (path?.[1] !== folder) return
   return url.href
 }
 

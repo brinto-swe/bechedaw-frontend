@@ -1,28 +1,12 @@
 "use client"
 
-import {
-  Bike,
-  BookOpen,
-  LampFloor,
-  Laptop,
-  Palette,
-  Shapes,
-  Shirt,
-  type LucideIcon,
-} from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
 
-const icons = new Map<string, LucideIcon>([
-  ["electronics", Laptop],
-  ["bicycles", Bike],
-  ["books", BookOpen],
-  ["home-living", LampFloor],
-  ["fashion", Shirt],
-  ["hobbies", Palette],
-])
+import { CategoryImage } from "@/components/listings/category-image"
 
 export function HomeCategories() {
   const [categories, setCategories] = useState<PublicCategory[]>()
@@ -49,14 +33,19 @@ export function HomeCategories() {
     <section
       id="categories"
       aria-labelledby="categories-heading"
-      className="site-container scroll-mt-6 pb-10 md:pb-16 lg:pb-20"
+      className="scroll-mt-6 bg-[#eef3ee] py-12 md:py-20"
     >
-      <h2
-        id="categories-heading"
-        className="mb-6 flex items-center gap-5 text-2xl font-semibold tracking-tight after:h-px after:flex-1 after:bg-border"
-      >
-        Categories
-      </h2>
+      <div className="site-container">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">Something for everyone</p>
+            <h2 id="categories-heading" className="text-3xl font-bold tracking-tight">Explore by category</h2>
+            <p className="text-muted-foreground">Find something for your home, your commute or your next hobby.</p>
+          </div>
+          <Link href="/browse" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            Browse everything <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
       {failed ? (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className="text-sm text-muted-foreground">Couldn’t load categories.</p>
@@ -72,23 +61,24 @@ export function HomeCategories() {
       ) : categories.length === 0 ? (
         <p role="status" className="text-sm text-muted-foreground">No categories available yet.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-6">
-          {categories.map(({ id, name, slug }) => {
-            const Icon = icons.get(slug) ?? Shapes
-            return (
-              <li key={id}>
-                <Link href={`/browse?category=${encodeURIComponent(slug)}`}
-                  className="flex h-full min-h-36 flex-col items-center justify-center gap-3 rounded-xl border border-primary/15 bg-primary/5 p-3 text-center text-sm font-semibold wrap-anywhere hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-ring">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-white text-primary">
-                    <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+          {categories.map(({ id, name, slug, imageUrl, listingCount }) => (
+            <li key={id} className="min-w-0">
+              <Link href={`/browse?category=${encodeURIComponent(slug)}`}
+                className="flex h-full flex-col items-center rounded-[1.25rem] bg-white px-2 py-5 text-center text-sm font-semibold wrap-anywhere transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring">
+                <span className="mb-3 size-16"><CategoryImage slug={slug} imageUrl={imageUrl} /></span>
+                {name}
+                {listingCount !== undefined && (
+                  <span className="mt-1 text-xs font-normal text-muted-foreground">
+                    {listingCount} {listingCount === 1 ? "listing" : "listings"}
                   </span>
-                  {name}
-                </Link>
-              </li>
-            )
-          })}
+                )}
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
+      </div>
     </section>
   )
 }

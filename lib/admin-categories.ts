@@ -6,6 +6,7 @@ export type Category = {
   description: string
   slug: string
   active: boolean
+  imageUrl?: string
 }
 
 type CategoryInput = Pick<Category, "name" | "description" | "active">
@@ -16,10 +17,18 @@ export function listCategories(signal: AbortSignal) {
   return request<Category[]>(path, "GET", signal)
 }
 
-export function createCategory(input: CategoryInput) {
-  return request<Category>(path, "POST", undefined, input)
+function categoryBody(input: Partial<CategoryInput>, image?: File) {
+  if (!image) return input
+  const form = new FormData()
+  for (const [key, value] of Object.entries(input)) form.set(key, String(value))
+  form.set("image", image)
+  return form
 }
 
-export function updateCategory(id: string, changes: Partial<CategoryInput>) {
-  return request<Category>(`${path}/${encodeURIComponent(id)}`, "PATCH", undefined, changes)
+export function createCategory(input: CategoryInput, image?: File) {
+  return request<Category>(path, "POST", undefined, categoryBody(input, image))
+}
+
+export function updateCategory(id: string, changes: Partial<CategoryInput> & { removeImage?: true }, image?: File) {
+  return request<Category>(`${path}/${encodeURIComponent(id)}`, "PATCH", undefined, categoryBody(changes, image))
 }

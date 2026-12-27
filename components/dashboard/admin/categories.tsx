@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button"
 import { createCategory, listCategories, updateCategory, type Category } from "@/lib/admin-categories"
 import { ApiError } from "@/lib/api-request"
 import { Dialog, fieldClass, panelClass, Status } from "../records"
+import { ImagePicker } from "../image-picker"
+import { CategoryImage } from "@/components/listings/category-image"
 
 function errorMessage(error: unknown, fallback: string) {
   if (error instanceof ApiError) {
     if (error.status === 403) return "You don’t have permission to manage categories."
     if (error.status === 409) return "This category name or slug is already in use. Choose another name."
-    if (error.status === 400) return "Enter a valid category name and check the description."
+    if ([400, 413, 502].includes(error.status)) return error.details?.message ?? fallback
   }
   return fallback
 }
@@ -20,6 +22,8 @@ export function Categories() {
   const [categories, setCategories] = useState<Category[]>()
   const [revision, setRevision] = useState(0)
   const [draft, setDraft] = useState<Category>()
+  const [image, setImage] = useState<File>()
+  const [removeImage, setRemoveImage] = useState(false)
   const [loadError, setLoadError] = useState("")
   const [saveError, setSaveError] = useState("")
   const [notice, setNotice] = useState("")
@@ -46,6 +50,7 @@ export function Categories() {
 
   function close() {
     setDraft(undefined)
+    setImage(undefined)
     setSaveError("")
   }
 
@@ -79,14 +84,16 @@ export function Categories() {
     }
     if (!input.name) return setSaveError("Enter a category name.")
     if (draft.id) {
-      void save(() => updateCategory(draft.id, input), "updated")
+      void save(() => updateCategory(draft.id, { ...input, ...(removeImage && !image && { removeImage: true }) }, image), "updated")
     } else {
-      void save(() => createCategory(input), "created")
+      void save(() => createCategory(input, image), "created")
     }
   }
 
   function open(category: Category) {
     setSaveError("")
+    setImage(undefined)
+    setRemoveImage(false)
     setDraft(category)
   }
 
@@ -119,7 +126,10 @@ export function Categories() {
           {categories.map((category) => (
             <li key={category.id} className={`${panelClass} flex flex-col gap-3 wrap-anywhere`}>
               <div className="flex items-start justify-between gap-3">
-                <h2 className="font-semibold">{category.name}</h2>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="size-11 shrink-0"><CategoryImage {...category} /></span>
+                  <h2 className="font-semibold">{category.name}</h2>
+                </div>
                 <Status value={category.active ? "Active" : "Inactive"} />
               </div>
               <p className="text-xs text-muted-foreground">{category.slug}</p>
@@ -157,6 +167,15 @@ export function Categories() {
                 <span>Description</span>
                 <textarea name="description" className={`${fieldClass} h-24 py-3`} defaultValue={draft.description} maxLength={200} />
               </label>
+              {draft.imageUrl && !image && (
+                <div className="flex items-center gap-3">
+                  {!removeImage && <span className="size-16"><CategoryImage {...draft} /></span>}
+                  <Button type="button" variant="outline" onClick={() => setRemoveImage(!removeImage)}>
+                    {removeImage ? "Keep current image" : "Remove current image"}
+                  </Button>
+                </div>
+              )}
+              <ImagePicker label="Category image (optional)" image={image} onChange={setImage} />
               <label className="flex items-center gap-3 text-sm font-medium">
                 <input type="checkbox" name="active" className="size-5 accent-primary" defaultChecked={draft.active} />
                 Active

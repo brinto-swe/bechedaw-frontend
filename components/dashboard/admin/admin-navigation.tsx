@@ -2,7 +2,7 @@
 
 import {
   ChartNoAxesCombined, ChevronDown, CircleUserRound, ClipboardCheck, CreditCard,
-  Flag, LayoutDashboard, Menu, PackageSearch, ShoppingBag, Star, Store, Tags, Users,
+  Flag, LayoutDashboard, Mail, Menu, PackageSearch, ShoppingBag, Star, Store, Tags, Users,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -38,6 +38,7 @@ export const groups = [
     name: "Community",
     links: [
       { title: "Reviews", path: "/reviews", icon: Star },
+      { title: "Contact inbox", path: "/contact", icon: Mail },
       { title: "Reports", path: "/reports", icon: Flag },
     ],
   },

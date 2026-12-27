@@ -1,4 +1,4 @@
-import { MessageSquareText, ReceiptText, Search, UserPlus } from "lucide-react"
+import { PackageCheck, ShieldCheck, Search, UserPlus } from "lucide-react"
 
 const steps = [
   {
@@ -14,12 +14,12 @@ const steps = [
   {
     title: "Complete the purchase",
     description: "Confirm the price with the seller, agree on pickup or delivery and pay for the item.",
-    icon: ReceiptText,
+    icon: ShieldCheck,
   },
   {
     title: "Leave a review",
     description: "Once you have the item, share how it matched the listing and how the sale went.",
-    icon: MessageSquareText,
+    icon: PackageCheck,
   },
 ]
 
@@ -27,26 +27,19 @@ export function HomeHowItWorks() {
   return (
     <section
       aria-labelledby="how-it-works-heading"
-      className="site-container pb-10 md:pb-16 lg:pb-20"
+      className="site-container py-12 text-center md:py-20"
     >
-      <h2
-        id="how-it-works-heading"
-        className="mb-6 flex items-center gap-5 text-2xl font-semibold tracking-tight after:h-px after:flex-1 after:bg-border"
-      >
-        How it works
-      </h2>
-      <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4">
+      <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">How it works</p>
+      <h2 id="how-it-works-heading" className="mt-2 text-3xl font-bold tracking-tight">Good things go around</h2>
+      <p className="mt-2 text-muted-foreground">Four steps to give a secondhand item a new home.</p>
+      <ol className="mt-10 grid gap-9 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(({ title, description, icon: Icon }, index) => (
-          <li key={title} className="rounded-xl border border-border bg-white p-5">
-            <div className="mb-5 flex items-center justify-between text-primary">
-              <span className="grid size-11 place-items-center rounded-xl bg-primary/10">
-                <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-              </span>
-              <span aria-hidden="true" className="font-mono text-sm font-medium">
-                0{index + 1}
-              </span>
+          <li key={title} className="mx-auto max-w-60">
+            <div className="relative mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+              <span aria-hidden="true" className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-[#f5bc57] text-xs font-bold text-foreground">{index + 1}</span>
             </div>
-            <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+            <h3 className="font-bold tracking-tight">{title}</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {description}
             </p>

@@ -1,15 +1,16 @@
-import { BadgeCheck, ClipboardCheck, MessagesSquare, Wallet } from "lucide-react"
+import { ArrowRight, BadgeCheck, CircleCheck, HeartHandshake, Wallet } from "lucide-react"
+import Link from "next/link"
 
 const goals = [
   {
-    title: "Seller verification",
-    description: "Help buyers recognize sellers who have confirmed their identity.",
+    title: "Seller approval",
+    description: "Admins review seller applications.",
     icon: BadgeCheck,
   },
   {
     title: "Listing moderation",
-    description: "Review flagged listings and address misleading photos or descriptions.",
-    icon: ClipboardCheck,
+    description: "Listings are reviewed before publication.",
+    icon: CircleCheck,
   },
   {
     title: "Clear payments",
@@ -18,8 +19,8 @@ const goals = [
   },
   {
     title: "Community reviews",
-    description: "Give buyers and sellers a place to share feedback after a sale.",
-    icon: MessagesSquare,
+    description: "Buyers can review completed purchases.",
+    icon: HeartHandshake,
   },
 ]
 
@@ -28,36 +29,32 @@ export function HomeCommunity() {
     <section
       id="about"
       aria-labelledby="community-heading"
-      className="site-container grid gap-6 pb-10 md:grid-cols-2 md:gap-10 md:pb-16 lg:gap-16 lg:pb-20"
+      className="bg-[#e7f1eb] py-12 md:py-16"
     >
-      <div className="flex flex-col justify-center rounded-[22px] bg-primary/10 p-6 sm:p-10 lg:p-14">
-        <h2
-          id="community-heading"
-          className="max-w-md text-3xl leading-tight font-semibold tracking-tight lg:text-4xl"
-        >
-          A marketplace built on <em className="font-serif font-normal text-primary">trust</em>
-        </h2>
-        <p className="mt-5 max-w-md leading-7 text-muted-foreground">
-          Bechedaw brings people across Bangladesh together to buy and sell
-          secondhand goods. These are our goals for making each exchange clearer
-          and more reliable.
-        </p>
+      <div className="site-container grid items-center gap-8 md:grid-cols-2 lg:gap-14">
+        <div>
+          <p className="mb-3 text-xs font-bold tracking-[0.16em] text-primary uppercase">A better way to buy and sell</p>
+          <h2 id="community-heading" className="text-3xl leading-tight font-bold tracking-tight lg:text-4xl">
+            More than a marketplace.<br />A community.
+          </h2>
+          <p className="mt-5 max-w-md leading-7 text-muted-foreground">
+            Bechedaw brings people across Bangladesh together to pass on the things they no longer use.
+            A book you’ve finished could be someone else’s next favorite.
+          </p>
+          <Link href="/about" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            Get to know us <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {goals.map(({ title, description, icon: Icon }) => (
+            <li key={title} className="rounded-[1.25rem] bg-white p-5">
+              <Icon aria-hidden="true" className="mb-3 size-6 text-primary" strokeWidth={1.75} />
+              <h3 className="font-bold tracking-tight">{title}</h3>
+              <p className="mt-1 text-sm leading-5 text-muted-foreground">{description}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="divide-y divide-border">
-        {goals.map(({ title, description, icon: Icon }) => (
-          <li key={title} className="flex items-start gap-4 py-5">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
-            </span>
-            <div>
-              <h3 className="font-semibold tracking-tight">{title}</h3>
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                {description}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }

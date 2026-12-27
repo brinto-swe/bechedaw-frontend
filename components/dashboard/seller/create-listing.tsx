@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api-request"
 import { listPublicCategories, type PublicCategory } from "@/lib/public-categories"
 import { createListing } from "@/lib/seller-listings"
-import { imageSizeError, ListingImagePicker, maxImageBytes } from "./listing-image-picker"
+import { imageSizeError, ImagePicker, maxImageBytes } from "../image-picker"
 
 const field = "w-full min-w-0 rounded-xl border bg-white px-3 py-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60 sm:text-sm"
 const label = "grid min-w-0 gap-2 text-sm font-medium"
@@ -91,7 +91,7 @@ export function CreateListing() {
     <section className="min-w-0 rounded-2xl border border-primary/15 bg-white p-4 sm:p-6" aria-labelledby="seller-heading">
       <form onSubmit={submit} onChange={() => setError("")}>
         <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2" disabled={saving}>
-          <ListingImagePicker image={image} onChange={setImage} />
+          <ImagePicker image={image} onChange={setImage} />
           <label className={`${label} sm:col-span-2`}>
             Title
             <input name="title" required maxLength={120} className={field} />

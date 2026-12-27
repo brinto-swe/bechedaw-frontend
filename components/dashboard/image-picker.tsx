@@ -7,9 +7,10 @@ const formats = ["image/jpeg", "image/png", "image/webp"]
 export const maxImageBytes = 4 * 1024 * 1024
 export const imageSizeError = "The image must be 4 MiB or smaller."
 
-export function ListingImagePicker({ image, onChange }: {
+export function ImagePicker({ image, onChange, label = "Image (optional)" }: {
   image?: File
   onChange: (image?: File) => void
+  label?: string
 }) {
   const picker = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<string>()
@@ -38,7 +39,7 @@ export function ListingImagePicker({ image, onChange }: {
   return (
     <div className="min-w-0 space-y-2 sm:col-span-2">
       <label className="grid gap-2 text-sm font-medium">
-        Image (optional)
+        {label}
         <input ref={picker} type="file" name="image" accept={formats.join(",")}
           aria-describedby="image-help" aria-invalid={!!error}
           className="w-full min-w-0 rounded-xl border p-2 text-sm file:mr-3 file:rounded-lg file:bg-primary/10 file:px-3 file:py-2 file:text-primary"

@@ -29,7 +29,7 @@ export function HomeReviews() {
   }, [attempt])
 
   return (
-    <section aria-labelledby="buyer-reviews" className="site-container pb-10 md:pb-16 lg:pb-20">
+    <section aria-labelledby="buyer-reviews" className="site-container py-10 md:py-16 lg:py-20">
       <h2 id="buyer-reviews"
         className="mb-6 flex items-center gap-5 text-2xl font-semibold tracking-tight after:h-px after:flex-1 after:bg-border">
         Buyer reviews

@@ -2,6 +2,8 @@ export type PublicCategory = {
   id: string
   name: string
   slug: string
+  imageUrl?: string
+  listingCount: number
 }
 
 export async function listPublicCategories(signal: AbortSignal): Promise<PublicCategory[]> {

@@ -8,7 +8,7 @@ import { HomeSellerCta } from "@/components/home/home-seller-cta"
 
 export default function Page() {
   return (
-    <main>
+    <main className="flow-root bg-[#f8f7f4]">
       <HomeHero />
       <FeaturedListings />
       <HomeCategories />
