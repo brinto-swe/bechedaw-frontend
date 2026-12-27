@@ -7,8 +7,10 @@ import { SellerLoadState, useSellerRequest } from "./resource"
 import { formatPrice } from "@/lib/public-listings"
 import { Details, Dialog, panelClass, RecordTable, Status } from "../records"
 import { sellerRoot } from "./seller-navigation"
+import { OrderFulfillment } from "../order-fulfillment"
+import { fulfillmentLabel, type Fulfillment } from "@/lib/order-fulfillment"
 
-type SellerOrder = {
+type SellerOrder = Fulfillment & {
   id: string
   listingId: string
   listingTitle: string
@@ -25,21 +27,27 @@ const ordersPath = "/api/seller/orders"
 export const orderDate = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
 const label = (value: string) => value[0].toUpperCase() + value.slice(1)
 
-function OrderDetails({ id, close }: { id: string; close: () => void }) {
+function OrderDetails({ id, close, refreshList }: { id: string; close: () => void; refreshList: () => void }) {
   const { data, error, retry } = useSellerRequest<SellerOrder>(`${ordersPath}/${encodeURIComponent(id)}`)
   return (
     <Dialog title="Order details" close={close}>
       {data ? (
-        <Details fields={{
-          Item: data.listingTitle,
-          "Order ID": data.id,
-          "Listing ID": data.listingId,
-          Amount: formatPrice(data.price),
-          "Order status": <Status value={label(data.status)} />,
-          "Payment status": <Status value={label(data.paymentStatus)} />,
-          "Order date": orderDate.format(new Date(data.createdAt)),
-          Updated: orderDate.format(new Date(data.updatedAt)),
-        }} />
+        <>
+          <Details fields={{
+            Item: data.listingTitle,
+            "Order ID": data.id,
+            "Listing ID": data.listingId,
+            Amount: formatPrice(data.price),
+            "Order status": <Status value={label(data.status)} />,
+            "Payment status": <Status value={label(data.paymentStatus)} />,
+            "Order date": orderDate.format(new Date(data.createdAt)),
+            Updated: orderDate.format(new Date(data.updatedAt)),
+          }} />
+          <OrderFulfillment order={data} role="seller" onRefresh={() => {
+            retry()
+            refreshList()
+          }} />
+        </>
       ) : <SellerLoadState resource="order details" error={error} retry={retry} />}
     </Dialog>
   )
@@ -49,30 +57,33 @@ export function Orders() {
   const router = useRouter()
   const selected = useSearchParams().get("order")
   const showOrder = (id: string) => router.replace(`${sellerRoot}/orders?order=${encodeURIComponent(id)}`, { scroll: false })
+  const [page, setPage] = useState(1)
+  const { data, error, retry } = useSellerRequest<OrdersPage>(`${ordersPath}?page=${page}&limit=10`)
   return (
     <>
-      <OrdersList showOrder={showOrder} />
+      {data ? <OrdersList data={data} page={page} setPage={setPage} showOrder={showOrder} /> :
+        <div className={panelClass}><SellerLoadState resource="orders" error={error} retry={retry} /></div>}
       {selected && (
-        <OrderDetails key={selected} id={selected} close={() => router.replace(`${sellerRoot}/orders`, { scroll: false })} />
+        <OrderDetails key={selected} id={selected} refreshList={retry}
+          close={() => router.replace(`${sellerRoot}/orders`, { scroll: false })} />
       )}
     </>
   )
 }
 
-function OrdersList({ showOrder }: { showOrder: (id: string) => void }) {
-  const [page, setPage] = useState(1)
-  const { data, error, retry } = useSellerRequest<OrdersPage>(`${ordersPath}?page=${page}&limit=10`)
-  if (!data) {
-    return <div className={panelClass}><SellerLoadState resource="orders" error={error} retry={retry} /></div>
-  }
-
+function OrdersList({ data, page, setPage, showOrder }: {
+  data: OrdersPage
+  page: number
+  setPage: (page: number) => void
+  showOrder: (id: string) => void
+}) {
   const pages = Math.ceil(data.total / data.limit)
   return (
     <section className="space-y-4" aria-labelledby="seller-heading">
       <p role="status" className="text-sm text-muted-foreground">{data.total} paid order{data.total === 1 ? "" : "s"}</p>
       {data.items.length ? (
         <RecordTable
-          rows={data.items.map((order) => ({ ...order, status: label(order.status) }))}
+          rows={data.items.map((order) => ({ ...order, status: fulfillmentLabel(order.fulfillmentStatus) }))}
           title={(order) => order.id}
           onSelect={(order) => showOrder(order.id)}
           columns={[

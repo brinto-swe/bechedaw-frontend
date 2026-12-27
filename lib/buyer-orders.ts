@@ -1,6 +1,7 @@
 import { request } from "./api-request"
+import type { Fulfillment } from "./order-fulfillment"
 
-export type BuyerOrder = {
+export type BuyerOrder = Fulfillment & {
   id: string
   listingId: string
   listingTitle: string

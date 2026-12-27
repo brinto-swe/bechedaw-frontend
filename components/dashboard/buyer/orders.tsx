@@ -7,13 +7,15 @@ import { ApiError } from "@/lib/api-request"
 import { getOrder, getOrders, ordersRoot, type BuyerOrder, type BuyerOrderDetail, type BuyerOrdersPage } from "@/lib/buyer-orders"
 import { formatPrice } from "@/lib/public-listings"
 import { Details, Status } from "../records"
+import { OrderFulfillment } from "../order-fulfillment"
+import { fulfillmentLabel } from "@/lib/order-fulfillment"
 import { CheckoutForm } from "./checkout-form"
 import { OrderReview } from "./order-review"
 
 const date = new Intl.DateTimeFormat("en-BD", { dateStyle: "medium", timeZone: "Asia/Dhaka" })
 const label = (value: string) => value[0].toUpperCase() + value.slice(1)
 
-function OrderSummary({ order }: { order: BuyerOrder }) {
+function OrderSummary({ order, detail = false }: { order: BuyerOrder; detail?: boolean }) {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -23,6 +25,7 @@ function OrderSummary({ order }: { order: BuyerOrder }) {
       <Details fields={{
         "Order status": <Status value={label(order.status)} />,
         "Payment status": <Status value={label(order.paymentStatus)} />,
+        ...(!detail && order.fulfillmentStatus && { Fulfillment: <Status value={fulfillmentLabel(order.fulfillmentStatus)} /> }),
         "Order date": date.format(new Date(order.createdAt)),
       }} />
     </>
@@ -95,6 +98,7 @@ export function BuyerOrders({ id, recent = false }: { id?: string; recent?: bool
                       <div className="flex w-full flex-wrap items-center gap-2 text-sm text-muted-foreground">
                         {date.format(new Date(order.createdAt))}
                         <Status value={label(order.paymentStatus)} />
+                        {order.fulfillmentStatus && <Status value={fulfillmentLabel(order.fulfillmentStatus)} />}
                       </div>
                     </div>
                   ) : <OrderSummary order={order} />}
@@ -114,9 +118,10 @@ export function BuyerOrders({ id, recent = false }: { id?: string; recent?: bool
         </>
       ) : "listingTitle" in data && (
         <article className={card}>
-          <OrderSummary order={data} />
+          <OrderSummary order={data} detail />
           <p className="text-xs text-muted-foreground wrap-anywhere">Order ID {data.id}</p>
           <Link className="inline-block font-medium text-primary underline" href={`/listings/${data.listingId}`}>View listing</Link>
+          <OrderFulfillment key={data.id} order={data} role="buyer" onRefresh={reload} />
           <OrderReview key={data.id} order={data} onRefresh={setData} />
           {data.status === "pending" && data.paymentStatus === "unpaid" && (
             data.checkoutState === "reconciliation" || data.checkoutState === "initializing" ? (

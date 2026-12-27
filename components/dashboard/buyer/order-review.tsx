@@ -54,7 +54,8 @@ export function OrderReview({ order, onRefresh }: {
       </section>
     )
   }
-  if (order.review !== null || order.status !== "paid" || order.paymentStatus !== "paid" || order.checkoutState !== "paid") {
+  if (order.review !== null || order.status !== "paid" || order.paymentStatus !== "paid" ||
+    order.checkoutState !== "paid" || order.fulfillmentStatus !== "delivered") {
     return null
   }
 
